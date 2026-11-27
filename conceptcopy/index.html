@@ -203,6 +203,23 @@ main{padding-top:16px!important}
 body:not(.authed) #app{display:none}
 body.authed #login{display:none}
 .logout{border:1px solid var(--line);background:transparent;color:var(--sub);border-radius:9px;padding:6px 11px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.li .ev{order:6;flex:1 1 100%;min-width:0;font-size:11.5px;color:var(--sub);line-height:1.45}
+#uspList .li .ev{margin-left:58px}
+.li .ev a,.aibox a{color:var(--accent);font-weight:700}
+.lab-note{font-weight:500;font-size:11.5px;color:var(--sub);margin-left:4px}
+.btn.research{width:100%;margin-bottom:10px}
+.urls{min-height:56px;font-size:13px}
+details.aiset summary{cursor:pointer;font-size:14px;font-weight:800;display:flex;align-items:center;gap:8px}
+details.aiset .hint{font-weight:500}
+.aidot{width:9px;height:9px;border-radius:50%;background:var(--warn)}
+.aidot.on{background:var(--ok)}
+.vpgh .tension{flex:1 1 100%;font-size:12.5px;color:var(--ink);background:var(--bg);border-radius:8px;padding:7px 10px;margin-top:2px}
+.vpgh .tension em{font-style:normal;font-weight:800;color:var(--accent);margin-right:6px}
+.vpgh .cliche{flex:1 1 100%;font-size:11.5px;color:var(--sub)}
+.vp .rtb{font-size:12px;color:var(--sub);margin-top:6px;border-top:1px dashed var(--line);padding-top:6px}
+.vp .rtb b{color:var(--ink)}
+.vp .score{float:right;font-size:11px;font-weight:800;color:var(--ok)}
+@media (max-width:600px){#uspList .li .ev{margin-left:50px}}
 footer{max-width:1280px;margin:0 auto;padding:0 16px 30px;color:var(--sub);font-size:12px}
 </style>
 </head>
@@ -239,14 +256,14 @@ footer{max-width:1280px;margin:0 auto;padding:0 16px 30px;color:var(--sub);font-
     <div>
       <div class="eyebrow">VP · VALUE PROPOSITION</div>
       <h1>VP란?</h1>
-      <p>브랜드의 USP와 고객의 P.P를 결합하여 고객의 문제를 해결해 줄 수 있는 브랜드만의 가치 제안 (Value Proposition)</p>
+      <p>P.P 뒤에 숨은 진짜 긴장을 브랜드만의 근거(USP)로 끝내 주는 '새 기준'의 이름. 단어를 붙인 조합이 아니라, 광고주가 서비스·기능명으로 바로 쓸 수 있는 약속이에요.</p>
     </div>
-    <div class="formula" aria-label="예시: USP 새벽배송 더하기 P.P 늦은 택배 불편함은 VP 슈팅배송">
-      <div class="fx"><small>USP</small><b>새벽배송</b></div>
-      <div class="op">+</div>
-      <div class="fx"><small>P.P</small><b>늦은 택배 불편함</b></div>
+    <div class="formula" aria-label="P.P 속 긴장, 곱하기 USP 근거, 은 VP 새 기준">
+      <div class="fx"><small>P.P 속 긴장</small><b>저녁에 장 볼 시간이 없다</b></div>
+      <div class="op">×</div>
+      <div class="fx"><small>USP 근거</small><b>밤 11시 주문 → 아침 7시 도착</b></div>
       <div class="op">=</div>
-      <div class="fx vpx"><small>VP</small><b>슈팅배송</b></div>
+      <div class="fx vpx"><small>VP · 새 기준</small><b>샛별배송</b></div>
     </div>
   </div>
 </section>
@@ -254,6 +271,15 @@ footer{max-width:1280px;margin:0 auto;padding:0 16px 30px;color:var(--sub);font-
 <main>
 <!-- LEFT: inputs -->
 <section>
+  <div class="card">
+    <details class="aiset" id="aiSet">
+      <summary><span class="aidot" id="aiDot"></span>AI 연결 <span id="aiState" class="hint"></span></summary>
+      <label class="f" for="aiKeyIn">Anthropic API 키</label>
+      <div class="row"><input type="password" id="aiKeyIn" autocomplete="off" spellcheck="false" placeholder="sk-ant-…"><button class="btn ghost sm" id="aiKeyClear" style="flex:0 0 auto">지우기</button></div>
+      <div class="hint">URL 분석·소비자 조사·VP 생성에 쓰여요. 키는 이 브라우저에만 저장되고 Anthropic API로만 보내져요. 실행할 때마다 이 키의 계정에 사용료가 나가요 (웹 검색 포함).</div>
+    </details>
+  </div>
+
   <div class="card">
     <div class="step"><b>0</b><h2>브랜드 불러오기</h2><small><a href="#" id="goMgr" style="color:inherit">브랜드 관리 →</a></small></div>
     <div class="brandbar">
@@ -265,7 +291,13 @@ footer{max-width:1280px;margin:0 auto;padding:0 16px 30px;color:var(--sub);font-
   </div>
 
   <div class="card">
-    <div class="step"><b>1</b><h2>브랜드 정보</h2><small>소재 작성 시 참고</small></div>
+    <div class="step"><b>1</b><h2>브랜드 정보</h2><small>URL로 자동 분석</small></div>
+    <label class="f">브랜드 웹사이트 · 상품 상세페이지 URL</label>
+    <textarea id="urls" class="urls" rows="2" placeholder="한 줄에 하나씩 — 예:&#10;https://브랜드몰.com&#10;https://smartstore.naver.com/…/products/…"></textarea>
+    <div class="bar" style="margin-top:8px"><button class="btn wide" id="analyzeUrl">URL로 브랜드 · USP 분석</button></div>
+    <div class="aibox" id="urlStatus" hidden></div>
+    <div class="err" id="errUrl" hidden></div>
+    <div class="hint">페이지를 직접 읽어 브랜드 정보와 USP(근거 포함)를 채워요. 비어 있는 칸만 채우고, 결과는 아래에서 직접 고칠 수 있어요.</div>
     <label class="f">브랜드명 <em>*</em></label>
     <input type="text" id="brand" placeholder="예: 순면하루">
     <label class="f">카테고리</label><input type="text" id="category" placeholder="예: 생리대">
@@ -277,7 +309,7 @@ footer{max-width:1280px;margin:0 auto;padding:0 16px 30px;color:var(--sub);font-
 
   <div class="card">
     <div class="step"><b>2</b><h2>USP · 타겟 · Pain Point</h2></div>
-    <label class="f">USP (브랜드만의 강점) <em>*</em></label>
+    <label class="f">USP (브랜드만의 강점) <em>*</em> <span class="lab-note">URL 분석으로 자동 추출 · 직접 수정·추가 가능</span></label>
     <div class="lihead"><span class="h-no">번호</span><span class="h-k">키워드 → 설명 순</span><span class="h-x"></span></div>
     <div class="list" id="uspList"></div>
     <button class="add" data-add="usp">+ USP 추가</button>
@@ -290,7 +322,10 @@ footer{max-width:1280px;margin:0 auto;padding:0 16px 30px;color:var(--sub);font-
       <input type="text" id="target" placeholder="설명 (선택) — 예: 패션에 관심 많은 직장인">
     </div>
 
-    <label class="f">타겟 Pain Point <em>*</em></label>
+    <label class="f">타겟 Pain Point <em>*</em> <span class="lab-note">소비자 조사로 자동 추출 · 직접 수정·추가 가능</span></label>
+    <button class="btn ghost research" id="researchPP">🔎 소비자 조사로 Pain Point 찾기</button>
+    <div class="aibox" id="ppStatus" hidden></div>
+    <div class="err" id="errPP" hidden></div>
     <div class="lihead"><span class="h-m">매칭 USP</span><span class="h-p">번호</span><span class="h-k">키워드 → 설명 순</span><span class="h-x"></span></div>
     <div class="list" id="ppList"></div>
     <button class="add" data-add="pp">+ Pain Point 추가</button>
@@ -308,8 +343,9 @@ footer{max-width:1280px;margin:0 auto;padding:0 16px 30px;color:var(--sub);font-
     <details class="guide">
       <summary>작성 가이드 — VP는 이렇게 만들어져요</summary>
       <ul>
-        <li>VP(Value Proposition) = 타겟의 Pain Point를 브랜드 USP로 해결해 주는 약속</li>
-        <li>VP는 USP 단어를 그대로 가져다 붙이지 않고, USP가 고객에게 주는 '체감 가치'를 새 이름으로 만들어요 (예: 새벽배송 + 늦은 택배 불편함 = 슈팅배송)</li><li>유아적·억지스러운 표현, 근거 없는 수치·최상급은 쓰지 않아요</li>
+        <li>① URL을 넣으면 사이트·상세페이지를 읽어 USP를 근거와 함께 뽑아요 → ② 소비자 조사(리뷰·커뮤니티 검색)로 Pain Point와 매칭 USP를 찾아요 → 둘 다 직접 고치고 추가할 수 있어요</li>
+        <li>VP는 이렇게 만들어요: P.P에 "그게 왜 문제인가"를 두 번 물어 진짜 긴장을 찾고 → 경쟁사 상투어를 걸러내고 → USP 근거로 증명되는 약속만 남긴 뒤 → 기준 제시·제도화·프레임 전환·원인 명명·결과 소유·맥락 소유 중 서로 다른 각도로 3안</li>
+        <li>각 안은 명료성·차별성·근거성·확장성을 채점해 기준(20점 중 16점) 미만은 버리고 다시 만들어요. USP·P.P 단어 이어 붙이기, 유아적 표현, 뜬구름 추상어, 근거 없는 수치·최상급은 쓰지 않아요</li>
         <li>P.P마다 매칭한 USP와 짝지어(1-1, 2-2 …) 쌍마다 VP를 1개씩 만들고, 1개를 골라 컨셉 카피 10개로 확장</li>
         <li>카피는 메인 15자·서브 20자 이내를 목표로(내부 권장값) 소구 각도를 모두 다르게 구성해 A/B 테스트에 바로 쓰기 좋게 했어요</li>
         <li>카드의 메인/서브 카피는 클릭해서 바로 수정할 수 있어요</li>
@@ -403,12 +439,13 @@ const tag=x=>'#'+String(x).replace(/[\s·,./]+/g,'');
 function rowHTML(kind){
   const ph=kind==='usp'?['키워드 예: 유기농 순면','설명 예: 100% 유기농 순면 커버로 자극 최소화']:['키워드 예: 피부 트러블','설명 예: 오래 착용하면 생기는 피부 트러블'];
   const lead=kind==='usp'?'<span class="no"></span>':'<select class="match" title="매칭 USP"></select><span class="pno"></span>';
-  return `${lead}<input type="text" class="kw" placeholder="${ph[0]}"><input type="text" class="tx" placeholder="${ph[1]}"><button class="x" title="삭제">×</button>`;
+  return `${lead}<input type="text" class="kw" placeholder="${ph[0]}"><input type="text" class="tx" placeholder="${ph[1]}"><button class="x" title="삭제">×</button><div class="ev" hidden></div>`;
 }
-function addItem(kind,t='',k='',u){
+function addItem(kind,t='',k='',u,src=''){
   const wrap=$(kind==='usp'?'#uspList':'#ppList');
   const d=document.createElement('div');d.className='li';d.innerHTML=rowHTML(kind);
   d.querySelector('.kw').value=k;d.querySelector('.tx').value=t;
+  d.dataset.src=src||'';const ev=d.querySelector('.ev');if(src){ev.innerHTML='근거 · '+srcHTML(src);ev.hidden=false}
   if(kind==='pp'){const n=wrap.children.length;d.dataset.u=(u!=null?u:n);}
   d.querySelector('.x').onclick=()=>{if(wrap.children.length>1)d.remove();else{d.querySelector('.kw').value='';d.querySelector('.tx').value=''}renumber();saveDraft()};
   wrap.appendChild(d);renumber();
@@ -426,8 +463,8 @@ function renumber(){
   });
 }
 document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>addItem(b.dataset.add));
-const usps=()=>[...document.querySelectorAll('#uspList .li')].map(r=>({k:r.querySelector('.kw').value.trim(),t:r.querySelector('.tx').value.trim()}));
-const pps=()=>[...document.querySelectorAll('#ppList .li')].map((r,i)=>({k:r.querySelector('.kw').value.trim(),t:r.querySelector('.tx').value.trim(),u:+r.dataset.u,no:i+1}));
+const usps=()=>[...document.querySelectorAll('#uspList .li')].map(r=>({k:r.querySelector('.kw').value.trim(),t:r.querySelector('.tx').value.trim(),src:r.dataset.src||''}));
+const pps=()=>[...document.querySelectorAll('#ppList .li')].map((r,i)=>({k:r.querySelector('.kw').value.trim(),t:r.querySelector('.tx').value.trim(),u:+r.dataset.u,no:i+1,src:r.dataset.src||''}));
 
 /* ---------- demo target ---------- */
 let demo={g:null,ages:[]};
@@ -455,16 +492,16 @@ document.querySelectorAll('#ages button').forEach(b=>b.onclick=()=>{const v=b.da
 function saveDraft(){markDirty()}
 
 function getForm(){
-  return {brand:$('#brand').value.trim(),category:$('#category').value.trim(),tone:tone,about:$('#about').value.trim(),rules:$('#rules').value.trim(),
+  return {brand:$('#brand').value.trim(),urls:$('#urls').value.trim(),category:$('#category').value.trim(),tone:tone,about:$('#about').value.trim(),rules:$('#rules').value.trim(),
     usps:usps(),demo:{g:demo.g,ages:[...demo.ages]},targetKw:demoKw(),target:$('#target').value.trim(),pps:pps()};
 }
 const norm=a=>(a||[]).map(x=>typeof x==='string'?{t:x,k:''}:x);
 function setForm(f){
-  $('#brand').value=f.brand||'';$('#category').value=f.category||'';tone=TONES[f.tone]?f.tone:'친근';renderTones();$('#about').value=f.about||'';$('#rules').value=f.rules||'';
+  $('#brand').value=f.brand||'';$('#urls').value=f.urls||'';$('#urlStatus').hidden=true;$('#ppStatus').hidden=true;$('#category').value=f.category||'';tone=TONES[f.tone]?f.tone:'친근';renderTones();$('#about').value=f.about||'';$('#rules').value=f.rules||'';
   demo=f.demo?{g:f.demo.g??null,ages:[...(f.demo.ages||[])]}:{g:null,ages:[]};renderDemo();
   $('#target').value=f.target||'';
-  $('#uspList').innerHTML='';const u=norm(f.usps);(u.length?u:[{t:'',k:''}]).forEach(v=>addItem('usp',v.t,v.k));
-  $('#ppList').innerHTML='';const p=norm(f.pps);(p.length?p:[{t:'',k:''}]).forEach((v,i)=>addItem('pp',v.t,v.k,v.u!=null?v.u:i));
+  $('#uspList').innerHTML='';const u=norm(f.usps);(u.length?u:[{t:'',k:''}]).forEach(v=>addItem('usp',v.t,v.k,undefined,v.src));
+  $('#ppList').innerHTML='';const p=norm(f.pps);(p.length?p:[{t:'',k:''}]).forEach((v,i)=>addItem('pp',v.t,v.k,v.u!=null?v.u:i,v.src));
   renumber();
 }
 
@@ -510,7 +547,7 @@ function saveBrand(asNew){
 $('#saveBrand').onclick=()=>saveBrand();$('#saveAsNew').onclick=()=>saveBrand(true);
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='s'&&!$('#viewStudio').hidden){e.preventDefault();saveBrand()}});
 function saveDraftOnly(){}
-document.addEventListener('input',e=>{if(e.target.closest('#viewStudio main section:first-child'))saveDraft()});
+document.addEventListener('input',e=>{if(e.target.id!=='aiKeyIn'&&e.target.closest('#viewStudio main section:first-child'))saveDraft()});
 
 /* views */
 function showView(v){
@@ -582,100 +619,166 @@ const J={
   로:w=>w+(hasBatchim(w)&&!rieul(w)?'으로':'로'), 과:w=>w+(hasBatchim(w)?'과':'와'), 이라면:w=>w+(hasBatchim(w)?'이라면':'라면')
 };
 
-/* ---------- rule engine ---------- */
-/* VP 컨셉 사전 — 가이드: USP 단어를 그대로 붙이지 않고, USP가 고객에게 주는 '체감 가치'를 새 이름으로 만든다 (예: 새벽배송 + 늦은 택배 = 슈팅배송)
-   원칙: 광고주가 실제 서비스·기능명으로 채택할 수 있는 품질만 / 유아적·의성어·말장난·억지 은유 금지 / 근거 없는 수치·최상급 금지 / 입력한 USP 단어 재사용 금지
-   coin: 조어형(가치를 압축한 고유 이름) · core×sys: 기능형(가치를 체계화한 기능명) · pr: 약속형(해결된 상태를 고객 언어로) */
-const SYS_P=['설계','케어','솔루션','시스템','라인','시그니처'], SYS_S=['서비스','시스템','솔루션','프로그램','플랜','패스'], SYS_ST=['솔루션','컬렉션','라인','에디션','가이드','시그니처'];
-const THEMES=[
- {id:'speed',label:'속도',val:'빠름',re:/늦|느리|지연|기다|오래 걸리|배송|택배|도착|대기|속도/g,
-  coin:['번개배송','총알배송','쾌속배송','직행배송','논스톱배송','점프배송','타임배송','바로배송','당일직송','퀵도착','에어배송','스피드딜리버리'],
-  core:['도착보장','당일출고','배송단축','주문즉시','시간지정'],sys:SYS_S,
-  pr:['눈뜨면 도착','내일아침 도착','주문즉시 출발','기다림 제로','오늘출발','약속한 날 도착','지연 없는 배송','아침 문앞 도착','퇴근길 도착','도착보장','시간 맞춤 도착','빠른 도착 약속']},
- {id:'gentle',label:'저자극',val:'피부 편안함',re:/트러블|자극|가려|따가|민감|뒤집|발진|붉|건조|각질|피부/g,
-  coin:['카밍케어','젠틀터치','스킨세이프','순한결','스킨릴리프','마일드터치','센서티브핏','피부쉼표','소프트가드','데일리카밍','스킨밸런스','노자극핏'],
-  core:['저자극','피부휴식','스킨세이프','민감케어','피부진정'],sys:SYS_P,
-  pr:['트러블 걱정 OFF','온종일 편안','자극 없는 하루','민감해도 안심','매일 순하게','피부가 쉬는 시간','예민한 날도 안심','순한 하루','편안함 그대로','피부 편안 루틴','하루 종일 순함','피부 컨디션 케어']},
- {id:'fresh',label:'청결',val:'산뜻함',re:/냄새|악취|향|비린|찝찝|위생|세균|오염/g,
-  coin:['프레시핏','데오케어','오도어컷','클린에어','산뜻핏','보송케어','프레시가드','리프레시존','클린타임','데일리프레시','에어클린','쾌적존'],
-  core:['냄새차단','데오','쾌적','청결유지','산뜻'],sys:SYS_P,
-  pr:['냄새 걱정 OFF','온종일 산뜻','끝까지 쾌적','하루 종일 보송','가까이 가도 안심','오후에도 쾌적','매일 산뜻','처음처럼 산뜻','신경 쓰이지 않는 하루','산뜻함 그대로','하루 끝까지 깨끗','자신 있는 하루']},
- {id:'breath',label:'통기',val:'쾌적함',re:/답답|덥|더워|땀|습|꿉꿉|통풍|열감|갑갑/g,
-  coin:['에어핏','브리즈핏','쿨브리즈','쿨링터치','에어플로우','숨결핏','메쉬에어','드라이존','쿨존','에어라이트','윈드핏','쿨프레시'],
-  core:['통기','쿨링','속건','열감케어','공기순환'],sys:SYS_P,
-  pr:['답답함 OFF','온종일 보송','숨 쉬는 하루','땀 걱정 OFF','여름에도 쾌적','하루 종일 시원','바람이 통하는 하루','덥지 않은 하루','끝까지 산뜻','습기 걱정 OFF','쾌적함 그대로','가볍게 숨 쉬는 하루']},
- {id:'value',label:'가성비',val:'합리적 가격',re:/비싸|가격|비용|부담|돈|요금|가성비|할인/g,
-  coin:['밸류딜','실속팩','세이브플랜','알뜰패스','굿밸류','스마트세이브','합리픽','데일리딜','밸류플러스','실속플랜','세이브팩','이지딜'],
-  core:['합리가격','알뜰구매','정기할인','실속구성','가격안심'],sys:SYS_S,
-  pr:['부담 없는 가격','가격 걱정 OFF','쓸수록 이득','합리적인 선택','매일 부담 없이','현명한 소비','가격은 가볍게','오래 쓰는 가치','실속 있는 선택','지갑이 편한 하루','가성비 그 이상','만족은 그대로']},
- {id:'easy',label:'간편',val:'간편함',re:/복잡|어렵|귀찮|번거|헷갈|손이 많|설치|준비/g,
-  coin:['원스텝','원터치','올인원','이지스타트','심플루틴','원클릭','이지핏','핸디케어','퀵세팅','이지플로우','심플원','오토케어'],
-  core:['원스텝','간편설치','자동세팅','올인원','간편관리'],sys:SYS_S,
-  pr:['한 번에 끝','쉽게 시작','번거로움 OFF','손이 덜 가는 하루','설명서 없이','누구나 쉽게','준비 없이 바로','고민 없이 시작','복잡함 OFF','쉬워지는 하루','단계는 줄이고','간편함 그대로']},
- {id:'safe',label:'안심',val:'안심',re:/불안|걱정|샐까|새는|샘|실패|의심|못 믿|안전|사고|유해/g,
-  coin:['세이프가드','안심실드','더블가드','든든케어','트러스트핏','프로텍트핏','안심존','가드핏','시큐어핏','풀가드','세이프존','안심플러스'],
-  core:['안심','보호','이중가드','안전설계','신뢰'],sys:SYS_P,
-  pr:['걱정 OFF','하루 종일 안심','끝까지 든든','움직여도 안심','마음 놓이는 하루','걱정 없는 외출','밤새 안심','믿고 쓰는 하루','든든함 그대로','불안 없는 하루','자신 있는 외출','매일 안심']},
- {id:'light',label:'가벼움',val:'가벼움',re:/무겁|부피|크기|들고 다|휴대|짐/g,
-  coin:['라이트핏','에어라이트','슬림핏','포켓핏','페더라이트','컴팩트원','미니멀핏','경량핏','라이트원','에어슬림','모바일핏','포켓사이즈'],
-  core:['경량','슬림','휴대','컴팩트','무게절감'],sys:SYS_P,
-  pr:['어디든 가볍게','무게 걱정 OFF','가볍게 챙기는','짐은 가볍게','들고 다니기 편한','가벼운 외출','부담 없는 무게','한 손에 쏙','가방 속 필수템','가벼움 그대로','가볍게 떠나는 하루','휴대가 쉬운']},
- {id:'last',label:'지속',val:'지속력',re:/금방|지워|빠지|무너|망가|오래 못|번짐|변색|늘어/g,
-  coin:['롱래스팅','올데이핏','스테이핏','킵케어','에버핏','올데이킵','데이롱','스테이풀','롱핏','킵프레시','올타임핏','롱케어'],
-  core:['지속','롱래스팅','내구','고정','유지'],sys:SYS_P,
-  pr:['하루 종일 그대로','처음 그대로','끝까지 그대로','무너지지 않는','오후에도 그대로','밤까지 그대로','변함없는 하루','수정 없이 하루','지워지지 않는','시간이 지나도','오래가는 만족','오래 쓰는 가치']},
- {id:'comfort',label:'편안함',val:'편안함',re:/피로|아프|아픈|통증|결림|저림|붓|쑤시|뻐근|배기|조이/g,
-  coin:['컴포트핏','쿠션케어','릴렉스핏','소프트쿠션','밸런스핏','서포트핏','이지컴포트','플렉스핏','웰핏','쿠셔닝존','릴리프핏','데일리컴포트'],
-  core:['쿠셔닝','체압분산','편안착용','충격흡수','서포트'],sys:SYS_P,
-  pr:['피로 OFF','하루 종일 편안','오래 써도 편안','편안함 그대로','몸이 가벼운 하루','부담 없는 착용감','지치지 않는 하루','편안한 걸음','가벼운 발걸음','쉬어가는 하루','매일 편안','몸이 먼저 아는 편안함']},
- {id:'fit',label:'핏',val:'맞춤 핏',re:/사이즈|안 맞|끼|헐렁|핏이|길이|체형/g,
-  coin:['퍼스널핏','바디핏','커스텀핏','트루핏','테일러핏','마이핏','밸런스핏','스마트핏','체형핏','이지핏','핏매칭','핏가이드'],
-  core:['맞춤핏','체형맞춤','사이즈가이드','핏매칭','핏보정'],sys:SYS_P,
-  pr:['내 몸에 딱','사이즈 고민 OFF','입어보면 아는 핏','체형 걱정 OFF','나에게 맞춘 핏','편하게 맞는 핏','실패 없는 사이즈','고민 없는 핏','처음부터 딱','교환 걱정 OFF','누구나 맞춤','핏은 그대로']},
- {id:'style',label:'스타일',val:'스타일',re:/촌스|뻔한|코디|스타일|유행|디자인|핏|개성|옷|패션|입을/g,
-  coin:['데일리룩','시그니처핏','무드업','에센셜룩','모던핏','포인트룩','레이어드핏','데일리무드','원픽룩','클래식핏','스타일핏','룩메이커'],
-  core:['스타일링','코디','데일리룩','룩북','무드'],sys:SYS_ST,
-  pr:['코디 고민 OFF','어디에나 어울리는','입기만 해도 완성','나다운 스타일','한 끗 다른','계절을 타지 않는','매일 새로운 룩','데일리 완성','오늘의 무드','쉬워지는 코디','분위기 전환','스타일 그대로']},
- {id:'time',label:'시간절약',val:'시간 여유',re:/바쁘|시간 없|아침|출근|짬|여유/g,
-  coin:['타임세이브','모닝퀵','퀵루틴','모닝핏','스마트타임','데일리퀵','원스텝루틴','타임핏','퀵케어','모닝루틴','패스트루틴','타임플러스'],
-  core:['시간절약','퀵케어','간편루틴','단축','모닝케어'],sys:SYS_S,
-  pr:['바쁜 아침 해결','출근 전 완성','시간은 줄이고','여유로운 아침','빠르게 끝','짧고 확실한 루틴','시간 걱정 OFF','바쁜 날의 해답','아침이 여유로운','하루가 길어지는','틈새 완성','시간을 버는 습관']},
-];
-const DEF_THEME={id:'base',label:'맞춤',val:'만족',
-  coin:['시그니처케어','데일리핏','에센셜원','트루케어','베이직플러스','스마트핏','모던케어','케어플러스','에센셜핏','퓨어데일리','뉴스탠다드','데일리솔루션'],
-  core:['맞춤','핵심','데일리','기본','밸런스'],sys:SYS_P,
-  pr:['고민 OFF','매일 믿고 쓰는','기본에 충실한','일상의 기준','꼭 맞는 선택','오래 함께할','새로운 기준','고민을 덜어주는','매일 만족','처음부터 제대로','나를 위한 선택','데일리 기준']};
-function themeOf(x){
-  const txt=[x.p.k,x.p.t].join(' ');let best=null,score=0;
-  THEMES.forEach(t=>{const n=(txt.match(t.re)||[]).length;if(n>score){score=n;best=t}});
-  if(!best){THEMES.forEach(t=>{const n=([x.u.k,x.u.t].join(' ').match(t.re)||[]).length;if(n>score){score=n;best=t}})}
-  return best||DEF_THEME;
-}
+/* ---------- pairs ---------- */
 const MAX_REFRESH=10;            // 다시 제안 최대 횟수 (첫 제안 + 10회 = 11세트, 세트 간 중복 없음)
-function t2List(th){const C=th.core.length,S=th.sys.length,out=[];for(let r=0;r<C*S;r++){const c=th.core[(Math.floor(r/S)+r)%C],y=th.sys[r%S];if(c.endsWith(y)||y.includes(c))continue;const k=`${c} ${y}`;if(!out.includes(k))out.push(k)}return out}
-/* USP 단어 재사용 차단 — 입력한 USP 키워드의 단어(2자 이상)가 들어간 이름은 제외 */
-function uspToks(u){const t=String(u.k||'').split(/[\s·,/+&()]+/).map(s=>s.replace(/[0-9%]/g,'').trim()).filter(s=>s.length>=2);return [...new Set(t.concat(t.filter(s=>s.length>=3).map(s=>s.slice(0,2))))]}
-function noUsp(list,toks){const r=list.filter(w=>!toks.some(t=>w.replace(/\s/g,'').includes(t)));return r.length?r:list}
-function conceptsFor(x,f,k){
-  const th=themeOf(x),pp=x.p.k,us=x.u.k,toks=uspToks(x.u);
-  const coin=noUsp(th.coin,toks),fn=noUsp(t2List(th),toks),pr=noUsp(th.pr,toks);
-  const c1=coin[k%coin.length],c2=fn[k%fn.length],c3=pr[k%pr.length];
-  const out=[
-    {tech:'조어형',kw:c1,meaning:`USP '${us}'를 기능 그대로 쓰지 않고, 고객이 체감하는 '${th.val}'으로 바꿔 만든 고유 이름 — ${J.을(pp)} 해결하는 서비스명으로 사용`},
-    {tech:'기능형',kw:c2,meaning:`'${th.val}' 가치를 '${c2.split(' ').pop()}' 단위로 체계화한 기능 컨셉 — 상세페이지 RTB(근거)와 연결하기 좋음`},
-    {tech:'약속형',kw:c3,meaning:`${J.이(pp)} 사라진 상태를 고객의 언어로 약속한 키워드 — 메인 카피·배너 헤드라인용`}
-  ];
-  const seen=new Set();return out.filter(o=>!seen.has(o.kw)&&seen.add(o.kw)).map(o=>({...o,theme:th.label}));
-}
 function pairs(f){
   return f.pps.map(p=>{const u=f.usps[p.u]||f.usps[0];return {u:{k:u.k||u.t,t:u.t},p:{k:p.k||p.t,t:p.t},ui:p.u,no:p.no,pair:`${p.u+1}-${p.no}`}}).filter(x=>x.u.k&&x.p.k);
 }
-function ruleVPs(f,only){
+
+/* ---------- AI (Claude) — 키는 이 브라우저에만 저장, api.anthropic.com 으로만 전송 ---------- */
+const AI_KEY='ccs_ai_key', AI_MODEL='claude-opus-5-5';
+const SDK_URL='https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.7.0/+esm';
+const aiKey=()=>{try{return localStorage.getItem(AI_KEY)||''}catch(e){return ''}};
+let _client=null,_clientKey='';
+async function aiClient(){
+  const key=aiKey();if(!key)throw new Error('AI 연결 칸에 Anthropic API 키를 먼저 넣어 주세요');
+  if(_client&&_clientKey===key)return _client;
+  const mod=await import(SDK_URL);const Anthropic=mod.default||mod.Anthropic;
+  _client=new Anthropic({apiKey:key,dangerouslyAllowBrowser:true});_clientKey=key;return _client;
+}
+const WEB_SEARCH=n=>({type:'web_search_20260209',name:'web_search',max_uses:n,user_location:{type:'approximate',country:'KR',timezone:'Asia/Seoul'}});
+const WEB_FETCH=n=>({type:'web_fetch_20260209',name:'web_fetch',max_uses:n,max_content_tokens:40000});
+/* 한 번의 작업 = 요청 1개(+ pause_turn 이어 받기). 마지막 text 를 돌려준다 */
+async function askClaude({system,prompt,tools,effort='high',onStep}){
+  const client=await aiClient();
+  const messages=[{role:'user',content:prompt}];let msg;
+  for(let turn=0;turn<6;turn++){
+    const stream=client.beta.messages.stream({
+      model:AI_MODEL,max_tokens:32000,system,messages,tools,
+      output_config:{effort},
+      betas:['server-side-fallback-2026-07-01'],fallbacks:'default'
+    });
+    if(onStep)stream.on('contentBlock',b=>{
+      if(b.type==='server_tool_use'){const i=b.input||{};onStep(b.name==='web_fetch'?`페이지 읽는 중 · ${String(i.url||'').slice(0,60)}`:`검색 중 · ${i.query||''}`)}
+    });
+    msg=await stream.finalMessage();
+    if(msg.stop_reason==='refusal')throw new Error('AI가 이 요청을 처리하지 않았어요. 입력 내용을 바꿔 다시 시도해 주세요.');
+    if(msg.stop_reason!=='pause_turn')break;
+    messages.push({role:'assistant',content:msg.content}); // 서버 도구가 길어져 멈춘 경우 이어서 받기
+  }
+  if(msg.stop_reason==='max_tokens')throw new Error('응답이 너무 길어 잘렸어요. 항목 수를 줄여 다시 시도해 주세요.');
+  return msg.content.filter(b=>b.type==='text').map(b=>b.text).join('');
+}
+function parseJSON(text){
+  const fence=[...text.matchAll(/```(?:json)?\s*([\s\S]*?)```/g)].map(m=>m[1]);
+  const tries=fence.reverse().concat([text.slice(text.indexOf('{'),text.lastIndexOf('}')+1)]);
+  for(const t of tries){try{return JSON.parse(t)}catch(e){}}
+  throw new Error('AI 응답을 읽지 못했어요. 다시 시도해 주세요.');
+}
+const aiErr=e=>{const m=(e&&e.message)||String(e);
+  if(/401|authentication|invalid x-api-key/i.test(m))return 'API 키가 맞지 않아요. AI 연결에서 키를 확인해 주세요.';
+  if(/429|rate/i.test(m))return '요청이 몰려 잠시 막혔어요. 1분 뒤 다시 시도해 주세요.';
+  if(/credit|billing|balance/i.test(m))return 'API 크레딧이 부족해요. Anthropic 콘솔에서 결제 상태를 확인해 주세요.';
+  if(/Failed to fetch|NetworkError|import/i.test(m))return '네트워크 오류예요. 인터넷 연결을 확인하고 다시 시도해 주세요.';
+  return m};
+const srcHTML=s=>{if(!s)return '';const m=String(s).match(/https?:\/\/[^\s)]+/);const txt=esc(String(s).replace(/https?:\/\/[^\s)]+/,'').trim());
+  return (txt?txt+' ':'')+(m?`<a href="${esc(m[0])}" target="_blank" rel="noopener noreferrer">출처</a>`:'')};
+
+/* ① URL → 브랜드 정보 + USP */
+const SYS_BRAND=`당신은 퍼포먼스 마케팅 대행사의 브랜드 전략가입니다. 브랜드 웹사이트·상품 상세페이지를 직접 읽고 광고 소재 기획에 쓸 브랜드 정보와 USP를 뽑습니다.
+원칙
+- 반드시 web_fetch 로 주어진 URL을 먼저 읽는다. 페이지가 비어 있거나(자바스크립트 화면) 막혀 있으면 web_search 로 같은 브랜드의 공식몰·스마트스토어·보도자료를 찾아 보완한다.
+- USP는 "이 브랜드만 말할 수 있는 구체적 강점"이다. 원료·공법·특허·인증·수치·구성·가격 구조·서비스 정책처럼 페이지에 근거가 있는 것만 쓴다. "좋은 품질", "고객 만족" 같은 누구나 하는 말은 USP가 아니다.
+- 경쟁 제품도 다 하는 카테고리 기본값(예: 생리대의 '흡수력')은 그 브랜드만의 차별점이 있을 때만 차별점 중심으로 쓴다.
+- 과장하지 않는다. 페이지에 없는 수치·효능을 만들지 않는다. 의약·효능 표현은 페이지 표현 그대로만.
+- 각 USP는 키워드(4~14자, 명사구)와 설명(한 문장, 근거 포함), 근거 위치(어느 페이지의 어떤 내용인지 + URL)로 쓴다.
+- 중요도 순으로 3~6개.
+출력: 마지막에 아래 JSON 하나만 \`\`\`json 블록으로.
+{"brand":"브랜드명","category":"카테고리(짧게)","about":"브랜드 소개 2~4문장 — 철학, 대표 제품, 가격대, 판매 채널","rules":"상세페이지에 보이는 필수 표기·주의 표현이 있으면(없으면 빈 문자열)","usps":[{"k":"키워드","t":"설명","src":"근거 요약 URL"}]}`;
+async function analyzeUrls(btn){
+  const urls=$('#urls').value.split(/\s+/).map(s=>s.trim()).filter(s=>/^https?:\/\//i.test(s));
+  const err=$('#errUrl');err.hidden=true;
+  if(!urls.length){err.textContent='https:// 로 시작하는 웹사이트·상세페이지 주소를 넣어 주세요';err.hidden=false;return}
+  const hasUsp=usps().some(u=>u.k||u.t);
+  if(hasUsp&&!confirm('지금 입력된 USP를 분석 결과로 바꿀까요? (브랜드명·소개도 비어 있는 칸만 채워요)'))return;
+  const st=$('#urlStatus');
+  await busy(btn,'분석 중',async()=>{
+    try{st.hidden=false;st.textContent='페이지를 읽고 있어요… (30초~2분)';
+      const txt=await askClaude({system:SYS_BRAND,effort:'medium',tools:[WEB_FETCH(8),WEB_SEARCH(5)],onStep:s=>st.textContent=s,
+        prompt:`다음 URL을 읽고 브랜드 정보와 USP를 뽑아 주세요.\n${urls.map((u,i)=>`${i+1}. ${u}`).join('\n')}`+($('#brand').value.trim()?`\n(사용자가 적은 브랜드명: ${$('#brand').value.trim()})`:'')});
+      const j=parseJSON(txt);
+      const fill=(id,v)=>{if(v&&!$(id).value.trim())$(id).value=v};
+      fill('#brand',j.brand);fill('#category',j.category);fill('#about',j.about);fill('#rules',j.rules);
+      const list=(j.usps||[]).filter(u=>u&&(u.k||u.t));
+      if(!list.length)throw new Error('페이지에서 USP를 찾지 못했어요. 상품 상세페이지 주소를 추가해 보세요.');
+      $('#uspList').innerHTML='';list.forEach(u=>addItem('usp',u.t||'',u.k||'',undefined,u.src||''));renumber();markDirty();
+      st.textContent=`USP ${list.length}개를 찾았어요 — 직접 고치거나 추가해도 돼요.`;toast('브랜드 분석 완료');
+    }catch(e){st.hidden=true;err.textContent=aiErr(e);err.hidden=false}
+  });
+}
+
+/* ② 소비자 조사 → Pain Point */
+const SYS_PP=`당신은 소비자 인사이트 리서처입니다. 실제 소비자의 목소리에서 Pain Point를 찾습니다.
+조사 방법 (web_search 로 직접 조사)
+- 이 브랜드와 대표 경쟁 제품의 리뷰(쿠팡·네이버 스마트스토어·올리브영 등 리뷰, 특히 별점 낮은 리뷰), 커뮤니티(네이버 카페·블로그 후기, 더쿠·맘카페·디시·레딧 등), Q&A, 지식인, 기사를 찾는다.
+- 검색어를 한국어로 다양하게: "<카테고리> 불편", "<카테고리> 단점", "<브랜드> 후기 단점", "<경쟁 브랜드> 리뷰", "<카테고리> 고민 <타겟 연령>" 등.
+- 브랜드 자체의 불만보다 "이 카테고리를 쓰는 타겟이 겪는 불편"이 핵심이다. 이 브랜드 USP가 해결할 수 있는 불편을 우선한다.
+Pain Point 작성 원칙
+- 표면 불만이 아니라 상황이 보이게 쓴다. 나쁜 예: "가격이 비싸다". 좋은 예: "매달 정기적으로 사야 해서 한 번에 큰 지출이 부담".
+- 키워드(4~14자, 소비자 말투에 가깝게)와 설명(언제·어디서·왜 불편한지 한 문장).
+- 근거: 실제로 본 리뷰·글의 내용을 짧게 요약(원문을 길게 베끼지 않는다)하고 출처 URL. 근거 없이 추측한 것은 넣지 않는다.
+- 비중: 여러 곳에서 반복되면 "높음", 일부면 "중간".
+- 매칭 USP: 주어진 USP 목록 중 이 불편을 가장 직접 해결하는 USP 번호(1부터). 직접 해결하는 USP가 없으면 가장 가까운 번호를 쓰고 fit 을 "약함"으로.
+- 4~7개, 비중 높은 순.
+출력: 마지막에 아래 JSON 하나만 \`\`\`json 블록으로.
+{"summary":"조사 요약 2~3문장 (어디를 봤고 공통된 불만은 무엇인지)","pps":[{"k":"키워드","t":"설명","ev":"근거 요약 URL","level":"높음|중간","u":1,"fit":"강함|약함"}]}`;
+async function researchPPs(btn){
+  const f=getForm();const err=$('#errPP');err.hidden=true;
+  const miss=[];if(!f.brand)miss.push('브랜드명');if(!f.usps.some(u=>u.k||u.t))miss.push('USP');
+  if(miss.length){err.textContent=miss.join(', ')+'을(를) 먼저 채워 주세요 (URL 분석을 쓰면 자동으로 채워져요)';err.hidden=false;return}
+  const hasPP=f.pps.some(p=>p.k||p.t);
+  if(hasPP&&!confirm('지금 입력된 Pain Point를 조사 결과로 바꿀까요?'))return;
+  const st=$('#ppStatus');const us=f.usps.filter(u=>u.k||u.t);
+  await busy(btn,'조사 중',async()=>{
+    try{st.hidden=false;st.textContent='소비자 리뷰·커뮤니티를 찾고 있어요… (1~3분)';
+      const txt=await askClaude({system:SYS_PP,effort:'high',tools:[WEB_SEARCH(12),WEB_FETCH(6)],onStep:s=>st.textContent=s,
+        prompt:`브랜드: ${f.brand}\n카테고리: ${f.category||'(미입력)'}\n브랜드 소개: ${f.about||'(미입력)'}\n타겟: ${f.targetKw||'(미선택)'} ${f.target||''}\n참고 URL: ${f.urls||'(없음)'}\nUSP 목록:\n${us.map((u,i)=>`${i+1}. ${u.k} — ${u.t}`).join('\n')}\n\n이 타겟이 이 카테고리 제품·서비스를 쓰면서 겪는 Pain Point를 조사해 주세요.`});
+      const j=parseJSON(txt);const list=(j.pps||[]).filter(p=>p&&(p.k||p.t));
+      if(!list.length)throw new Error('조사 결과에서 Pain Point를 찾지 못했어요. 카테고리·타겟을 채우고 다시 시도해 주세요.');
+      $('#ppList').innerHTML='';
+      list.forEach(p=>{const u=Math.min(Math.max((+p.u||1)-1,0),us.length-1);
+        const ev=[p.level?`[${p.level}]`:'',p.fit==='약함'?'[매칭 약함]':'',p.ev||''].filter(Boolean).join(' ');addItem('pp',p.t||'',p.k||'',u,ev)});
+      renumber();markDirty();
+      st.innerHTML=`<b>조사 요약</b> ${esc(j.summary||'')} — Pain Point와 매칭 USP는 직접 고치거나 추가해도 돼요.`;toast(`Pain Point ${list.length}개를 찾았어요`);
+    }catch(e){st.hidden=true;err.textContent=aiErr(e);err.hidden=false}
+  });
+}
+
+/* ③ 전략적 VP */
+const SYS_VP=`당신은 15년차 브랜드 전략가이자 네이밍 디렉터입니다. 퍼포먼스 광고에 바로 쓰일 VP(Value Proposition) 키워드를 만듭니다.
+VP = 타겟의 Pain Point 뒤에 숨은 진짜 긴장을, 이 브랜드만의 근거(USP)로 해결해 주는 '새 기준'의 이름. 광고주가 서비스명·기능명·캠페인명으로 실제 채택할 수 있어야 한다.
+
+각 매칭 쌍마다 아래 순서로 생각한다.
+1. 긴장(Tension): P.P 표면 불만에 "그게 왜 문제인가?"를 두 번 묻는다. 기능적 비용(시간·돈·수고)·정서적 비용(불안·죄책감·민망함)·사회적 비용(남의 시선) 중 무엇이 진짜인지 한 문장으로.
+2. 카테고리 상투어: 이 카테고리 경쟁사들이 이미 다 쓰는 말 3~5개를 적는다. 후보가 이와 겹치면 탈락.
+3. 근거(RTB): USP의 어떤 사실이 그 긴장을 끝내는지 구체적으로. 근거로 증명할 수 없는 약속은 만들지 않는다.
+4. 전략 각도: 3안은 서로 다른 각도로 만든다.
+   - 기준 제시: 측정·확인 가능한 새 기준을 정한다 (예: 시간·횟수·조건의 보장)
+   - 제도화/보장: 약속을 서비스 제도로 만든다 (OO보장제, OO책임제, OO프로그램처럼 운영 단위가 보이게)
+   - 프레임 전환: 경쟁 구도를 바꾼다 (A 제품이 아니라 B 문제의 해결책으로 재정의)
+   - 원인 명명: 문제의 원인에 이름을 붙이고 그것을 없앤다
+   - 결과 소유: 고객이 얻는 최종 상태에 이름을 붙여 브랜드가 소유한다
+   - 맥락 소유: 특정 사용 순간·루틴을 브랜드가 소유한다
+5. 네이밍 규칙
+   - 2~8자 한국어 중심. 영어는 한국 시장에서 이미 자연스러운 단어일 때만.
+   - 3초 안에 무슨 가치인지 알 수 있어야 한다. 설명 없이는 뜻을 모르는 조어 금지.
+   - 금지: USP·P.P의 단어를 그대로 이어 붙이기(예: 'USP단어+케어'), 유아적 의성어·의태어·말장난(뽀송뽀송, 꿀잼, 쏙쏙), 뜬구름 추상어(힐링, 행복, 프리미엄, 시그니처, 솔루션, 플러스, 데일리OO 단독), 근거 없는 수치·최상급(최고, 1위, 100%), 이미 유명한 타사 상표 그대로.
+   - 참고로 좋은 VP의 공통점: '로켓배송'은 빠름을 서비스 단위로 제도화했고, '샛별배송'은 도착 시점이라는 기준을 이름에 넣었다. 둘 다 고객이 얻는 결과가 즉시 보이고 운영 약속으로 증명된다. 이들을 흉내 내지 말고 이 원리를 쓴다.
+6. 자기 검증: 각 후보를 1~5점으로 채점한다 — 명료성(즉시 이해), 차별성(경쟁사가 같은 말을 못 하는가), 근거성(USP로 증명되는가), 확장성(카피·상세페이지·서비스명으로 확장). 합계 16점 미만이거나 금지 규칙에 걸리면 버리고 새로 만든다. 최종 3안만 낸다.
+
+출력: 설명 없이 아래 JSON 하나만 \`\`\`json 블록으로.
+{"pairs":[{"pair":"1-1","tension":"긴장 한 문장","cliches":["상투어"],"concepts":[{"kw":"VP 키워드","angle":"전략 각도 이름","statement":"[타겟]이 겪는 [긴장]을 [근거]로 끝내 [결과]를 약속한다 형태의 VP 문장 1개","rtb":"증명 근거(USP 사실)","why":"왜 전략적인지 1문장 — 차별 포인트 중심","scores":{"clarity":5,"distinct":4,"proof":5,"extend":4}}]}]}`;
+async function aiVPs(f,list){
+  const prompt=`브랜드: ${f.brand}\n카테고리: ${f.category||'-'}\n브랜드 소개: ${f.about||'-'}\n필수 표기/금지 표현: ${f.rules||'-'}\n타겟: ${f.targetKw} ${f.target||''}\n\n전체 USP:\n${f.usps.filter(u=>u.k||u.t).map((u,i)=>`${i+1}. ${u.k} — ${u.t}`).join('\n')}\n\nVP를 만들 매칭 쌍:\n`+
+    list.map(x=>{const p=f.pps.find(q=>q.no===x.no)||{};const avoid=[...(pairHist[x.pair]||[])];
+      return `[${x.pair}] USP: ${x.u.k} — ${x.u.t||''}\n      P.P: ${x.p.k} — ${x.p.t||''}${p.src?`\n      소비자 근거: ${p.src}`:''}${avoid.length?`\n      이미 제안한 이름(겹치지 말 것, 비슷한 변형도 금지): ${avoid.join(', ')}`:''}`}).join('\n');
+  const j=parseJSON(await askClaude({system:SYS_VP,effort:'high',tools:undefined,prompt}));
   const res=[];
-  pairs(f).filter(x=>!only||x.pair===only).forEach(x=>conceptsFor(x,f,pairSeed[x.pair]||0).forEach(c=>res.push({
-    pair:x.pair,kw:c.kw,tech:c.tech,meaning:c.meaning,usp:x.u.k,pp:x.p.k,
-    tags:[tag(c.kw),tag(c.theme+'케어')],
-    stmt:`${J.이(f.targetKw)} 겪는 ${J.을(x.p.k)} ${J.로(x.u.k)} 해결하는 '${c.kw}'`})));
+  (j.pairs||[]).forEach(g=>{const x=list.find(y=>y.pair===String(g.pair));if(!x)return;
+    (g.concepts||[]).slice(0,3).forEach(c=>{if(!c||!c.kw)return;const sc=c.scores||{};
+      res.push({pair:x.pair,kw:String(c.kw).trim(),tech:c.angle||'컨셉',meaning:c.statement||'',rtb:c.rtb||'',why:c.why||'',tension:g.tension||'',cliches:g.cliches||[],
+        score:['clarity','distinct','proof','extend'].reduce((s,k)=>s+(+sc[k]||0),0),usp:x.u.k,pp:x.p.k,tags:[tag(c.kw)]})})});
+  if(!res.length)throw new Error('VP를 만들지 못했어요. 다시 시도해 주세요.');
   return res;
 }
 const ANGLES=[['문제제기','익숙한 불편을 짚어 스크롤을 멈추게 함'],['공감','타겟 본인의 목소리로 동일시 유도'],['해결 제시','문제→해결을 짧게 끊어 컨셉 인지'],['질문형','질문으로 자기 해당 여부 판단 유도'],['비포/애프터','전후 대비로 효용을 상상하게 함'],['손실회피','변하지 않을 때의 손해 강조'],['타겟 호명','타겟을 호명해 "내 얘기"로 인식'],['이유 제시','선택 근거(RTB)를 전면 배치'],['브랜드 선언','컨셉을 브랜드 정체성으로 연결'],['감성/약속','불편이 사라진 상태를 약속']];
@@ -720,14 +823,17 @@ function ruleCopies(v,f){
 /* ---------- render ---------- */
 function resetOut(){vps=[];copies=[];$('#vpOut').innerHTML='<div class="empty">왼쪽에 USP · 타겟 · Pain Point를 입력하고<br><b>VP 자동 생성</b>을 눌러주세요.</div>';$('#vpBar').hidden=true;$('#toneBox').hidden=true;$('#regenTop').hidden=true;pairSeed={};pairHist={};pairRound={};$('#copyCard').hidden=true}
 function renderVPs(){
-  const groups=[];vps.forEach((v,i)=>{let g=groups.find(x=>x.pair===v.pair);if(!g){g={pair:v.pair,usp:v.usp,pp:v.pp,items:[]};groups.push(g)}g.items.push(i)});
-  $('#vpOut').innerHTML=groups.map(g=>`<div class="vpgrp"><div class="vpgh"><span class="pn">${esc(g.pair)}</span>USP <b>${esc(g.usp)}</b> + P.P <b>${esc(g.pp)}</b> = VP 컨셉 3안<button class="rg" data-pair="${esc(g.pair)}" ${(pairRound[g.pair]||1)>MAX_REFRESH?'disabled':''}>↻ 다시 제안 ${(pairRound[g.pair]||1)-1}/${MAX_REFRESH}</button></div><div class="vpcards">`+
+  const groups=[];vps.forEach((v,i)=>{let g=groups.find(x=>x.pair===v.pair);if(!g){g={pair:v.pair,usp:v.usp,pp:v.pp,tension:v.tension,cliches:v.cliches,items:[]};groups.push(g)}g.items.push(i)});
+  $('#vpOut').innerHTML=groups.map(g=>`<div class="vpgrp"><div class="vpgh"><span class="pn">${esc(g.pair)}</span>USP <b>${esc(g.usp)}</b> × P.P <b>${esc(g.pp)}</b><button class="rg" data-pair="${esc(g.pair)}" ${(pairRound[g.pair]||1)>MAX_REFRESH?'disabled':''}>↻ 다시 제안 ${(pairRound[g.pair]||1)-1}/${MAX_REFRESH}</button>`+
+    (g.tension?`<div class="tension"><em>진짜 긴장</em>${esc(g.tension)}</div>`:'')+
+    ((g.cliches||[]).length?`<div class="cliche">피한 카테고리 상투어 · ${g.cliches.map(esc).join(', ')}</div>`:'')+`</div><div class="vpcards">`+
     g.items.map(i=>{const v=vps[i];return `<div class="vp ${i===sel?'on':''}" data-i="${i}"><span class="radio"></span>
     <span class="tech">${esc(v.tech||'컨셉')}</span>
     <div class="kwv">${esc(v.kw)}</div>
     <div class="mean">${esc(v.meaning||'')}</div>
+    ${v.rtb||v.why?`<div class="rtb">${v.score?`<span class="score">${v.score}/20</span>`:''}${v.rtb?`<b>근거</b> ${esc(v.rtb)}<br>`:''}${v.why?`<b>전략</b> ${esc(v.why)}`:''}</div>`:''}
     <div class="tags" style="margin-top:6px">${(v.tags||[]).map(t=>`<span>${esc(t)}</span>`).join('')}</div></div>`}).join('')+`</div></div>`).join('')+
-    `<div class="vpnote">VP 가이드: 입력한 USP 단어는 쓰지 않고, USP + P.P에서 나온 체감 가치를 광고주가 실제 서비스·기능명으로 쓸 수 있는 이름으로 제안해요 (조어형 · 기능형 · 약속형). 조합마다 다시 제안은 ${MAX_REFRESH}회까지, 같은 이름은 반복되지 않아요. 집행 전 상표 중복과 실제 제공 가치와의 일치 여부를 확인하세요.</div>
+    `<div class="vpnote">VP는 USP·P.P 단어를 이어 붙이지 않고, 긴장 → 근거 → 전략 각도 → 채점(16/20 이상만) 순서로 만들어요. 조합마다 다시 제안은 ${MAX_REFRESH}회까지, 이미 나온 이름은 다시 나오지 않아요. 집행 전 상표 중복과 실제 제공 가치와의 일치 여부를 확인하세요.</div>
     <label class="f">선택한 VP 컨셉 이름 다듬기</label><input type="text" id="vpEdit" class="vpedit">`;
   document.querySelectorAll('.vp').forEach(el=>el.onclick=()=>{sel=+el.dataset.i;renderVPs()});
   document.querySelectorAll('.vpgh .rg').forEach(b=>b.onclick=()=>regenPair(b.dataset.pair,b));
@@ -772,7 +878,7 @@ async function doVP(btn,regen){
   if(!regen){pairSeed={};pairHist={};pairRound={};}
   else{const ps=pairs(f).filter(x=>(pairRound[x.pair]||1)<=MAX_REFRESH);if(!ps.length)return toast(`모든 조합이 다시 제안 ${MAX_REFRESH}회를 다 썼어요`);ps.forEach(x=>pairSeed[x.pair]=(pairSeed[x.pair]||0)+1);}
   await busy(btn,regen?'다시 제안 중':'생성 중',async()=>{
-    try{const list=ruleVPs(f);if(!list.length)throw new Error('컨셉을 만들지 못했어요. 다시 시도해 주세요.');
+    try{const list=await aiVPs(f,regen?pairs(f).filter(x=>(pairRound[x.pair]||1)<=MAX_REFRESH):pairs(f));if(!list.length)throw new Error('컨셉을 만들지 못했어요. 다시 시도해 주세요.');
       let use=list;
       if(regen){const done=new Set(pairs(f).filter(x=>(pairRound[x.pair]||1)>MAX_REFRESH).map(x=>x.pair));use=list.filter(v=>!done.has(v.pair)).concat(vps.filter(v=>done.has(v.pair)));
         const order=pairs(f).map(x=>x.pair);use.sort((a,b)=>order.indexOf(a.pair)-order.indexOf(b.pair));}
@@ -780,7 +886,7 @@ async function doVP(btn,regen){
       vps=use;sel=0;copies=[];$('#copyCard').hidden=true;renderVPs();
       if(regen)toast(`새 컨셉 ${fresh}개를 제안했어요`);
       if(window.innerWidth<900)$('#vpOut').scrollIntoView({behavior:'smooth'});}
-    catch(e){$('#err1').textContent=e.message;$('#err1').hidden=false}
+    catch(e){$('#err1').textContent=aiErr(e);$('#err1').hidden=false}
   });
   syncRegen();
 }
@@ -789,7 +895,7 @@ async function regenPair(pair,btn){
   if((pairRound[pair]||1)>MAX_REFRESH)return toast(`${pair} 조합은 다시 제안 ${MAX_REFRESH}회를 다 썼어요`);
   const selObj=vps[sel];const selKey=selObj?selObj.pair:null;pairSeed[pair]=(pairSeed[pair]||0)+1;
   await busy(btn,'제안 중',async()=>{
-    try{const list=ruleVPs(f,pair);if(!list.length)throw new Error('컨셉을 만들지 못했어요. 다시 시도해 주세요.');
+    try{const list=await aiVPs(f,pairs(f).filter(x=>x.pair===pair));if(!list.length)throw new Error('컨셉을 만들지 못했어요. 다시 시도해 주세요.');
       const fresh=track(list);pairRound[pair]=(pairRound[pair]||1)+1;
       const first=vps.findIndex(v=>v.pair===pair);const rest=vps.filter(v=>v.pair!==pair);
       rest.splice(first<0?rest.length:first,0,...list);vps=rest;
@@ -798,7 +904,7 @@ async function regenPair(pair,btn){
       renderVPs();
       toast(`${pair} 조합 새 컨셉 ${fresh}개 · 남은 다시 제안 ${MAX_REFRESH-(pairRound[pair]-1)}회`);
       const g=[...document.querySelectorAll('.vpgh .rg')].find(b=>b.dataset.pair===pair);if(g)g.closest('.vpgrp').scrollIntoView({behavior:'smooth',block:'nearest'});}
-    catch(e){$('#err2').textContent=e.message;$('#err2').hidden=false}
+    catch(e){$('#err2').textContent=aiErr(e);$('#err2').hidden=false}
   });
   syncRegen();
 }
@@ -806,9 +912,16 @@ async function doCopies(btn){
   const f=getForm();if(!vps[sel])return;
   await busy(btn,'카피 뽑는 중',async()=>{
     try{copies=ruleCopies(vps[sel],f);renderCopies();$('#copyCard').scrollIntoView({behavior:'smooth'})}
-    catch(e){$('#err2').textContent=e.message;$('#err2').hidden=false}
+    catch(e){$('#err2').textContent=aiErr(e);$('#err2').hidden=false}
   });
 }
+$('#analyzeUrl').onclick=e=>analyzeUrls(e.currentTarget);
+$('#researchPP').onclick=e=>researchPPs(e.currentTarget);
+function renderAiState(){const on=!!aiKey();$('#aiDot').classList.toggle('on',on);$('#aiState').textContent=on?'연결됨':'API 키 필요';$('#aiSet').open=!on}
+$('#aiKeyIn').value=aiKey();
+$('#aiKeyIn').oninput=e=>{try{const v=e.target.value.trim();v?localStorage.setItem(AI_KEY,v):localStorage.removeItem(AI_KEY)}catch(x){}renderAiState()};
+$('#aiKeyClear').onclick=()=>{$('#aiKeyIn').value='';try{localStorage.removeItem(AI_KEY)}catch(x){}renderAiState();toast('API 키를 지웠어요')};
+renderAiState();
 $('#genVP').onclick=e=>doVP(e.currentTarget,false);
 $('#regenVP').onclick=e=>doVP(e.currentTarget,true);
 $('#regenTop').onclick=e=>doVP(e.currentTarget,true);
