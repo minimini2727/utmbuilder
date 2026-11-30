@@ -115,9 +115,33 @@ textarea{resize:vertical;min-height:72px}
 .vp .head{font-size:17px;font-weight:800;letter-spacing:-.02em;margin:8px 0 4px}
 .vp .stmt{font-size:13.5px;color:var(--sub)}
 .vp .why{font-size:12.5px;color:var(--sub);margin-top:6px;border-top:1px solid var(--line);padding-top:6px}
-.vp .radio{position:absolute;top:14px;right:14px;width:18px;height:18px;border-radius:50%;border:2px solid var(--line)}
-.vp.on .radio{border-color:var(--accent);background:radial-gradient(var(--accent) 45%,transparent 50%)}
-.vpedit{margin-top:8px}
+.vp .radio{position:absolute;top:14px;right:14px;width:18px;height:18px;border-radius:5px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#fff}
+.vp.on .radio{border-color:var(--accent);background:var(--accent)}
+.vp.on .radio::after{content:'✓'}
+.vp .kwv[contenteditable]{outline:none;border-radius:6px;padding:0 2px;margin-right:24px;cursor:text}
+.vp .kwv[contenteditable]:hover{background:var(--bg)}
+.vp .kwv[contenteditable]:focus{background:var(--bg);box-shadow:0 0 0 1.5px var(--accent)}
+.vp .has{display:inline-block;margin-left:6px;font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;background:var(--accent-soft);color:var(--accent);cursor:pointer}
+.vpsel{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12.5px;color:var(--sub);margin-top:12px}
+.vpsel button{border:1px solid var(--line);background:transparent;color:var(--sub);border-radius:7px;padding:4px 9px;font:inherit;font-size:12px;cursor:pointer}
+.btabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.btabs button{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:5px 12px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.btabs button small{font-weight:600;color:var(--sub);margin-left:4px}
+.btabs button.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.bset{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+.bset-h{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.bset-h .t{flex:1;min-width:180px}
+.bset-h .t b{font-size:17px;letter-spacing:-.02em}
+.bset-h .t .pn{margin-right:6px}
+.bset-h .t div{font-size:12px;color:var(--sub);margin-top:3px}
+.bset-h .acts{display:flex;gap:6px;flex-wrap:wrap}
+.bset-h .acts button{border:1px solid var(--line);background:transparent;color:var(--sub);border-radius:7px;padding:4px 9px;font:inherit;font-size:12px;cursor:pointer}
+.bset-h .acts button:hover{color:var(--ink)}
+.btn.sm.on{background:var(--accent-soft);color:var(--accent)}
+.bset .copies{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.bset .cp{padding:10px 11px;gap:4px}
+.bset .cp .main{font-size:15px}
+.bset .cp .why{font-size:11.5px}
 .copies{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
 .cp{border:1px solid var(--line);border-radius:12px;padding:12px 13px;background:var(--panel);display:flex;flex-direction:column;gap:6px}
 .cp .meta{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--sub)}
@@ -367,14 +391,14 @@ footer{max-width:1280px;margin:0 auto;padding:0 16px 30px;color:var(--sub);font-
 <!-- RIGHT: output -->
 <section>
   <div class="card">
-    <div class="sechead"><h3>STEP 3 · VP 후보</h3><span class="sp"></span><span class="hint" id="vpHint">매칭 쌍마다 컨셉 3개 · 1개를 선택하세요</span><button class="btn ghost sm" id="regenTop" hidden>↻ 전체 다시 제안</button></div>
+    <div class="sechead"><h3>STEP 3 · VP 후보</h3><span class="sp"></span><span class="hint" id="vpHint">매칭 쌍마다 컨셉 3개 · 카피를 만들 VP를 여러 개 고르세요</span><button class="btn ghost sm" id="regenTop" hidden>↻ 전체 다시 제안</button></div>
     <div id="vpOut"><div class="empty">왼쪽에 USP · 타겟 · Pain Point를 입력하고<br><b>VP 자동 생성</b>을 눌러주세요.</div></div>
     <div class="tonebox" id="toneBox" hidden>
-      <div class="lbl">카피 톤앤무드 — 선택한 톤으로 카피 10개가 만들어져요</div>
+      <div class="lbl">카피 톤앤무드 — 고른 VP마다 이 톤으로 카피 10개가 만들어져요</div>
       <div class="tones" id="tones"></div>
     </div>
     <div class="bar" id="vpBar" hidden>
-      <button class="btn wide" id="genCopy">선택한 VP로 컨셉 카피 10개 뽑기</button>
+      <button class="btn wide" id="genCopy">VP를 골라 주세요</button>
       <button class="btn ghost" id="regenVP">↻ 전체 다시 제안</button>
     </div>
     <div class="err" id="err2" hidden></div>
@@ -382,13 +406,15 @@ footer{max-width:1280px;margin:0 auto;padding:0 16px 30px;color:var(--sub);font-
 
   <div class="card" id="copyCard" hidden>
     <div class="sechead">
-      <h3>STEP 4 · 컨셉 카피 10</h3><span class="sp"></span>
-      <button class="btn ghost sm" id="regenCopy">다시 뽑기</button>
-      <button class="btn ghost sm" id="copyAll">전체 복사</button>
+      <h3>STEP 4 · 카피 보드</h3><span class="sp"></span>
+      <button class="btn ghost sm" id="starOnly">☆ 후보만 보기</button>
+      <button class="btn ghost sm" id="copyAll">보이는 카피 복사</button>
       <button class="btn ghost sm" id="csv">CSV 다운로드</button>
+      <button class="btn ghost sm" id="clearBoard">보드 비우기</button>
     </div>
     <div class="summary" id="sum"></div>
-    <div class="copies" id="copyOut"></div>
+    <div class="btabs" id="btabs"></div>
+    <div id="copyOut"></div>
   </div>
 </section>
 </main>
@@ -458,7 +484,7 @@ const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearT
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MAIN_MAX=15, SUB_MAX=20;
 
-let vps=[]; let sel=0; let copies=[]; let pairSeed={}; let pairHist={}; let pairRound={};
+let vps=[]; let picked=new Set(); let sets=[]; let vpSeq=0; let boardTab='all'; let starOnly=false; let pairSeed={}; let pairHist={}; let pairRound={};
 
 const tag=x=>'#'+String(x).replace(/[\s·,./]+/g,'');
 
@@ -803,7 +829,7 @@ async function aiVPs(f,list){
   const res=[];
   (j.pairs||[]).forEach(g=>{const x=list.find(y=>y.pair===String(g.pair));if(!x)return;
     (g.concepts||[]).slice(0,3).forEach(c=>{if(!c||!c.kw)return;const sc=c.scores||{};
-      res.push({pair:x.pair,kw:String(c.kw).trim(),tech:c.angle||'컨셉',meaning:c.statement||'',rtb:c.rtb||'',why:c.why||'',tension:g.tension||'',cliches:g.cliches||[],
+      res.push({id:++vpSeq,pair:x.pair,kw:String(c.kw).trim(),tech:c.angle||'컨셉',meaning:c.statement||'',rtb:c.rtb||'',why:c.why||'',tension:g.tension||'',cliches:g.cliches||[],
         score:['clarity','distinct','proof','extend'].reduce((s,k)=>s+(+sc[k]||0),0),usp:x.u.k,pp:x.p.k,tags:[tag(c.kw)]})})});
   if(!res.length)throw new Error('VP를 만들지 못했어요. 다시 시도해 주세요.');
   return res;
@@ -840,11 +866,12 @@ let tone='친근';
 function renderTones(){
   $('#tones').innerHTML=Object.entries(TONES).map(([k,t])=>`<button data-t="${k}" class="${k===tone?'on':''}"><b>${k}</b><small>${t.desc}</small><i>${esc(t.ex)}</i></button>`).join('');
   document.querySelectorAll('#tones button').forEach(b=>b.onclick=()=>{tone=b.dataset.t;renderTones();saveDraft();
-    if(copies.length)toast(`'${tone}' 톤 선택 — [다시 뽑기]를 누르면 이 톤으로 다시 만들어요`)});
+    if(sets.length)toast(`'${tone}' 톤 선택 — 보드의 [다시 뽑기]를 누르면 이 톤으로 다시 만들어요`)});
 }
-const SYS_COPY=`당신은 퍼포먼스 광고(메타·구글·네이버 배너) 카피라이터입니다. 선택된 VP를 중심으로 컨셉 카피 10개를 씁니다.
+const SYS_COPY=`당신은 퍼포먼스 광고(메타·구글·네이버 배너) 카피라이터입니다. 주어진 VP마다 그 VP를 중심으로 컨셉 카피 10개를 씁니다.
 규칙
-- 10개는 주어진 소구 각도 10개를 순서대로 하나씩 쓴다.
+- VP마다 10개를 쓰고, 10개는 주어진 소구 각도 10개를 순서대로 하나씩 쓴다.
+- VP가 여러 개면 VP끼리 카피가 겹치지 않게, 각 VP의 긴장·근거에 맞춰 따로 쓴다.
 - 메인 카피 ${MAIN_MAX}자 이내, 서브 카피 ${SUB_MAX}자 이내(공백 포함). 넘기지 않는다.
 - VP 키워드는 10개 중 5개 이상에 자연스럽게 넣는다. 나머지는 VP 문장의 약속을 다른 말로 전한다.
 - 타겟이 겪는 장면이 보이게 쓴다. USP·P.P 단어를 그대로 나열하거나 "A엔 B" 식으로 기계적으로 잇지 않는다.
@@ -852,16 +879,22 @@ const SYS_COPY=`당신은 퍼포먼스 광고(메타·구글·네이버 배너) 
 - 주어진 톤을 지킨다. 서로 다른 카피끼리 같은 문장 구조를 반복하지 않는다.
 - why 는 이 카피가 노리는 반응을 한 문장으로.
 출력: 설명 없이 아래 JSON 하나만 \`\`\`json 블록으로.
-{"copies":[{"angle":"소구 각도","main":"메인","sub":"서브","why":"의도"}]}`;
-async function aiCopies(v,f){
+{"sets":[{"id":"VP 번호","copies":[{"angle":"소구 각도","main":"메인","sub":"서브","why":"의도"}]}]}`;
+/* 여러 VP의 카피를 요청 한 번에 — {vpId: copies[]} 를 돌려준다 */
+async function aiCopies(list,f){
   const T=TONES[f.tone]||TONES['친근'];
-  const prompt=`브랜드: ${f.brand}\n카테고리: ${f.category||'-'}\n브랜드 소개: ${f.about||'-'}\n필수 표기/금지 표현: ${f.rules||'-'}\n타겟: ${f.targetKw} ${f.target||''}\n\n선택한 VP 키워드: ${v.kw}\nVP 문장: ${v.meaning||'-'}\n진짜 긴장: ${v.tension||'-'}\n근거(RTB): ${v.rtb||'-'}\n매칭 USP: ${v.usp}\n매칭 P.P: ${v.pp}\n\n톤: ${f.tone} — ${T.ai}\n\n소구 각도 10개(순서대로):\n${ANGLES.map(([a,w],i)=>`${i+1}. ${a} — ${w}`).join('\n')}`;
-  const txt=await runAI({title:'컨셉 카피 10개 뽑기',system:SYS_COPY,effort:'medium',prompt,alt:{label:'AI 없이 템플릿으로'}});
-  if(txt==null)return ruleCopies(v,f);
-  const list=(parseJSON(txt).copies||[]).filter(c=>c&&c.main).slice(0,10)
-    .map((c,i)=>({angle:c.angle||(ANGLES[i]||['컨셉'])[0],main:String(c.main).trim(),sub:String(c.sub||'').trim(),why:c.why||(ANGLES[i]||[,''])[1]}));
-  if(!list.length)throw new Error('카피를 읽지 못했어요. 다시 시도해 주세요.');
-  return list;
+  const prompt=`브랜드: ${f.brand}\n카테고리: ${f.category||'-'}\n브랜드 소개: ${f.about||'-'}\n필수 표기/금지 표현: ${f.rules||'-'}\n타겟: ${f.targetKw} ${f.target||''}\n톤: ${f.tone} — ${T.ai}\n\n소구 각도 10개(순서대로):\n${ANGLES.map(([a,w],i)=>`${i+1}. ${a} — ${w}`).join('\n')}\n\n카피를 쓸 VP ${list.length}개:\n`+
+    list.map(v=>`[VP ${v.id}] 키워드: ${v.kw}\n  VP 문장: ${v.meaning||'-'}\n  진짜 긴장: ${v.tension||'-'}\n  근거(RTB): ${v.rtb||'-'}\n  매칭 USP: ${v.usp} / 매칭 P.P: ${v.pp}`).join('\n');
+  const txt=await runAI({title:`컨셉 카피 뽑기 — VP ${list.length}개 × 10개`,system:SYS_COPY,effort:'medium',prompt,alt:{label:'AI 없이 템플릿으로'}});
+  const out={};
+  if(txt==null){list.forEach(v=>out[v.id]=ruleCopies(v,f));return out}
+  const j=parseJSON(txt);const got=j.sets||(j.copies?[{id:list[0].id,copies:j.copies}]:[]);
+  got.forEach((s,k)=>{const id=+String(s.id).replace(/\D/g,'')||(list[k]||{}).id;if(!list.some(v=>v.id===id))return;
+    const cs=(s.copies||[]).filter(c=>c&&c.main).slice(0,10)
+      .map((c,i)=>({angle:c.angle||(ANGLES[i]||['컨셉'])[0],main:String(c.main).trim(),sub:String(c.sub||'').trim(),why:c.why||(ANGLES[i]||[,''])[1]}));
+    if(cs.length)out[id]=cs});
+  if(!Object.keys(out).length)throw new Error('카피를 읽지 못했어요. 다시 시도해 주세요.');
+  return out;
 }
 function ruleCopies(v,f){
   const x={pp:v.pp,usp:v.usp,kw:v.kw,b:f.brand,tk:f.targetKw,cat:f.category};const T=TONES[f.tone]||TONES['친근'];
@@ -869,43 +902,77 @@ function ruleCopies(v,f){
 }
 
 /* ---------- render ---------- */
-function resetOut(){vps=[];copies=[];$('#vpOut').innerHTML='<div class="empty">왼쪽에 USP · 타겟 · Pain Point를 입력하고<br><b>VP 자동 생성</b>을 눌러주세요.</div>';$('#vpBar').hidden=true;$('#toneBox').hidden=true;$('#regenTop').hidden=true;pairSeed={};pairHist={};pairRound={};$('#copyCard').hidden=true}
+function resetOut(){vps=[];picked=new Set();sets=[];boardTab='all';$('#vpOut').innerHTML='<div class="empty">왼쪽에 USP · 타겟 · Pain Point를 입력하고<br><b>VP 자동 생성</b>을 눌러주세요.</div>';$('#vpBar').hidden=true;$('#toneBox').hidden=true;$('#regenTop').hidden=true;pairSeed={};pairHist={};pairRound={};$('#copyCard').hidden=true}
 function renderVPs(){
   const groups=[];vps.forEach((v,i)=>{let g=groups.find(x=>x.pair===v.pair);if(!g){g={pair:v.pair,usp:v.usp,pp:v.pp,tension:v.tension,cliches:v.cliches,items:[]};groups.push(g)}g.items.push(i)});
   $('#vpOut').innerHTML=groups.map(g=>`<div class="vpgrp"><div class="vpgh"><span class="pn">${esc(g.pair)}</span>USP <b>${esc(g.usp)}</b> × P.P <b>${esc(g.pp)}</b><button class="rg" data-pair="${esc(g.pair)}" ${(pairRound[g.pair]||1)>MAX_REFRESH?'disabled':''}>↻ 다시 제안 ${(pairRound[g.pair]||1)-1}/${MAX_REFRESH}</button>`+
     (g.tension?`<div class="tension"><em>진짜 긴장</em>${esc(g.tension)}</div>`:'')+
     ((g.cliches||[]).length?`<div class="cliche">피한 카테고리 상투어 · ${g.cliches.map(esc).join(', ')}</div>`:'')+`</div><div class="vpcards">`+
-    g.items.map(i=>{const v=vps[i];return `<div class="vp ${i===sel?'on':''}" data-i="${i}"><span class="radio"></span>
-    <span class="tech">${esc(v.tech||'컨셉')}</span>
-    <div class="kwv">${esc(v.kw)}</div>
+    g.items.map(i=>{const v=vps[i];const has=sets.some(s=>s.vp===v);return `<div class="vp ${picked.has(v.id)?'on':''}" data-i="${i}" title="눌러서 카피 만들 VP로 고르기"><span class="radio"></span>
+    <span class="tech">${esc(v.tech||'컨셉')}</span>${has?`<span class="has" data-go="${v.id}">카피 있음 →</span>`:''}
+    <div class="kwv" contenteditable="true" spellcheck="false" title="눌러서 이름 다듬기">${esc(v.kw)}</div>
     <div class="mean">${esc(v.meaning||'')}</div>
     ${v.rtb||v.why?`<div class="rtb">${v.score?`<span class="score">${v.score}/20</span>`:''}${v.rtb?`<b>근거</b> ${esc(v.rtb)}<br>`:''}${v.why?`<b>전략</b> ${esc(v.why)}`:''}</div>`:''}
     <div class="tags" style="margin-top:6px">${(v.tags||[]).map(t=>`<span>${esc(t)}</span>`).join('')}</div></div>`}).join('')+`</div></div>`).join('')+
     `<div class="vpnote">VP는 USP·P.P 단어를 이어 붙이지 않고, 긴장 → 근거 → 전략 각도 → 채점(16/20 이상만) 순서로 만들어요. 조합마다 다시 제안은 ${MAX_REFRESH}회까지, 이미 나온 이름은 다시 나오지 않아요. 집행 전 상표 중복과 실제 제공 가치와의 일치 여부를 확인하세요.</div>
-    <label class="f">선택한 VP 컨셉 이름 다듬기</label><input type="text" id="vpEdit" class="vpedit">`;
-  document.querySelectorAll('.vp').forEach(el=>el.onclick=()=>{sel=+el.dataset.i;renderVPs()});
+    <div class="vpsel"><span id="pickCnt"></span><button data-s="best">조합마다 최고점 1개 고르기</button><button data-s="all">전체 고르기</button><button data-s="none">선택 해제</button></div>`;
+  document.querySelectorAll('.vp').forEach(el=>{const v=vps[+el.dataset.i];
+    el.onclick=e=>{if(e.target.closest('.kwv,.has'))return;picked.has(v.id)?picked.delete(v.id):picked.add(v.id);el.classList.toggle('on',picked.has(v.id));syncPick()};
+    const kw=el.querySelector('.kwv');kw.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();kw.blur()}};
+    kw.oninput=()=>{v.kw=kw.textContent.trim();v.tags=[tag(v.kw)];const t=el.querySelector('.tags');if(t)t.innerHTML=v.tags.map(x=>`<span>${esc(x)}</span>`).join('')};
+    kw.onblur=()=>{if(sets.some(s=>s.vp===v))renderBoard()};
+    const go=el.querySelector('.has');if(go)go.onclick=()=>{boardTab=v.id;renderBoard();$('#copyCard').scrollIntoView({behavior:'smooth'})}});
+  document.querySelectorAll('.vpsel button').forEach(b=>b.onclick=()=>{
+    if(b.dataset.s==='none')picked.clear();
+    else if(b.dataset.s==='all')vps.forEach(v=>picked.add(v.id));
+    else{picked.clear();groups.forEach(g=>{const best=g.items.map(i=>vps[i]).sort((a,c)=>(c.score||0)-(a.score||0))[0];if(best)picked.add(best.id)})}
+    document.querySelectorAll('.vp').forEach(el=>el.classList.toggle('on',picked.has(vps[+el.dataset.i].id)));syncPick()});
   document.querySelectorAll('.vpgh .rg').forEach(b=>b.onclick=()=>regenPair(b.dataset.pair,b));
-  $('#vpEdit').value=vps[sel]?vps[sel].kw:'';
-  $('#vpEdit').oninput=e=>{vps[sel].kw=e.target.value;const c=document.querySelector('.vp.on');c.querySelector('.kwv').textContent=e.target.value};
+  syncPick();
   $('#vpBar').hidden=false;$('#toneBox').hidden=false;$('#regenTop').hidden=false;
   const allDone=groups.every(g=>(pairRound[g.pair]||1)>MAX_REFRESH);['#regenTop','#regenVP'].forEach(id=>{$(id).disabled=allDone;$(id).title=allDone?'모든 조합의 다시 제안 횟수를 다 썼어요':''});
 }
 const lenCls=(n,max)=>n<=max?'ok':'warn';
-function renderCopies(){
-  const f=getForm();const v=vps[sel];
-  $('#sum').innerHTML=`<strong>${esc(f.brand)}</strong> · VP <strong>${esc(v.kw)}</strong> · 톤 <strong>${esc(f.tone)}</strong><br>메인 ${MAIN_MAX}자 · 서브 ${SUB_MAX}자 이내 권장 (초과 시 주황색 표시, 내부 권장값)`;
-  $('#copyOut').innerHTML=copies.map((c,i)=>`<div class="cp ${c.star?'star':''}" data-i="${i}">
-    <div class="meta"><span class="no">${String(i+1).padStart(2,'0')}</span><span class="ang">${esc(c.angle)}</span><span class="len ${lenCls(c.main.length,MAIN_MAX)}">${c.main.length}/${c.sub.length}자</span></div>
-    <div class="main" contenteditable="true" data-k="main">${esc(c.main)}</div>
-    <div class="subc" contenteditable="true" data-k="sub">${esc(c.sub)}</div>
-    <div class="why">${esc(c.why)}</div>
-    <div class="acts"><button data-a="copy">복사</button><button data-a="star" class="st">${c.star?'★ 선택됨':'☆ 후보'}</button></div></div>`).join('');
-  document.querySelectorAll('.cp [contenteditable]').forEach(el=>el.oninput=()=>{const card=el.closest('.cp');const i=+card.dataset.i;copies[i][el.dataset.k]=el.textContent.trim();const L=card.querySelector('.len');L.textContent=copies[i].main.length+'/'+copies[i].sub.length+'자';L.className='len '+lenCls(copies[i].main.length,MAIN_MAX)});
-  document.querySelectorAll('.cp .acts button').forEach(b=>b.onclick=()=>{const i=+b.closest('.cp').dataset.i;const c=copies[i];
+function syncPick(){
+  [...picked].forEach(id=>{if(!vps.some(v=>v.id===id))picked.delete(id)});
+  const n=picked.size;const pc=$('#pickCnt');if(pc)pc.innerHTML=n?`<b>${n}개</b> 골랐어요`:'카드를 눌러 카피 만들 VP를 고르세요';
+  const b=$('#genCopy');b.disabled=!n;b.textContent=n?`고른 VP ${n}개로 카피 ${n*10}개 한 번에 뽑기`:'VP를 골라 주세요';
+}
+/* 카피 보드: VP마다 카피 세트 하나. 세트는 VP 다시 제안 뒤에도 남는다 */
+const visibleSets=()=>boardTab==='all'?sets:sets.filter(s=>s.vp.id===boardTab);
+const shown=s=>s.copies.map((c,i)=>({c,i})).filter(x=>!starOnly||x.c.star);
+function renderBoard(){
+  if(!sets.length){$('#copyCard').hidden=true;return}
+  if(boardTab!=='all'&&!sets.some(s=>s.vp.id===boardTab))boardTab='all';
+  const f=getForm();const stars=sets.reduce((n,s)=>n+s.copies.filter(c=>c.star).length,0);
+  $('#sum').innerHTML=`<strong>${esc(f.brand)}</strong> · VP <strong>${sets.length}개</strong> · 카피 <strong>${sets.reduce((n,s)=>n+s.copies.length,0)}개</strong> · 후보 ★ <strong>${stars}개</strong><br>메인 ${MAIN_MAX}자 · 서브 ${SUB_MAX}자 이내 권장 (초과 시 주황색 표시, 내부 권장값)`;
+  $('#starOnly').classList.toggle('on',starOnly);$('#starOnly').textContent=starOnly?'★ 후보만 보는 중':'☆ 후보만 보기';
+  $('#btabs').innerHTML=`<button data-t="all" class="${boardTab==='all'?'on':''}">전체<small>${sets.length}</small></button>`+
+    sets.map(s=>{const k=s.copies.filter(c=>c.star).length;return `<button data-t="${s.vp.id}" class="${boardTab===s.vp.id?'on':''}">${esc(s.vp.kw)}<small>${k?'★'+k:s.copies.length}</small></button>`}).join('');
+  document.querySelectorAll('#btabs button').forEach(b=>b.onclick=()=>{boardTab=b.dataset.t==='all'?'all':+b.dataset.t;renderBoard()});
+  const vs=visibleSets();
+  $('#copyOut').innerHTML=vs.map(s=>{const rows=shown(s);return `<div class="bset" data-v="${s.vp.id}">
+    <div class="bset-h"><div class="t"><span class="pn">${esc(s.vp.pair)}</span><b>${esc(s.vp.kw)}</b>
+      <div>${esc(s.vp.tech||'')}${s.vp.meaning?' · '+esc(s.vp.meaning):''}</div><div>USP ${esc(s.vp.usp)} × P.P ${esc(s.vp.pp)} · 톤 ${esc(s.tone)}</div></div>
+      <div class="acts"><button data-a="regen">↻ 다시 뽑기</button><button data-a="copy">세트 복사</button><button data-a="del">빼기</button></div></div>
+    <div class="copies">${rows.length?rows.map(({c,i})=>`<div class="cp ${c.star?'star':''}" data-i="${i}">
+      <div class="meta"><span class="no">${String(i+1).padStart(2,'0')}</span><span class="ang">${esc(c.angle)}</span><span class="len ${lenCls(c.main.length,MAIN_MAX)}">${c.main.length}/${c.sub.length}자</span></div>
+      <div class="main" contenteditable="true" data-k="main">${esc(c.main)}</div>
+      <div class="subc" contenteditable="true" data-k="sub">${esc(c.sub)}</div>
+      <div class="why">${esc(c.why)}</div>
+      <div class="acts"><button data-a="copy">복사</button><button data-a="star" class="st">${c.star?'★ 선택됨':'☆ 후보'}</button></div></div>`).join(''):'<div class="hint">이 VP에는 아직 ★ 후보가 없어요.</div>'}</div></div>`}).join('');
+  const setOf=el=>sets.find(s=>s.vp.id===+el.closest('.bset').dataset.v);
+  document.querySelectorAll('.cp [contenteditable]').forEach(el=>el.oninput=()=>{const card=el.closest('.cp');const s=setOf(el);const c=s.copies[+card.dataset.i];c[el.dataset.k]=el.textContent.trim();const L=card.querySelector('.len');L.textContent=c.main.length+'/'+c.sub.length+'자';L.className='len '+lenCls(c.main.length,MAIN_MAX)});
+  document.querySelectorAll('.cp .acts button').forEach(b=>b.onclick=()=>{const s=setOf(b);const c=s.copies[+b.closest('.cp').dataset.i];
     if(b.dataset.a==='copy'){navigator.clipboard.writeText(c.main+'\n'+c.sub).then(()=>toast('복사했어요'))}
-    else{c.star=!c.star;renderCopies()}});
+    else{c.star=!c.star;renderBoard()}});
+  document.querySelectorAll('.bset-h .acts button').forEach(b=>b.onclick=()=>{const s=setOf(b);
+    if(b.dataset.a==='regen')doCopies(b,[s.vp]);
+    else if(b.dataset.a==='copy')navigator.clipboard.writeText(setText(s)).then(()=>toast(`'${s.vp.kw}' 세트를 복사했어요`));
+    else{if(s.copies.some(c=>c.star)&&!confirm(`'${s.vp.kw}' 세트에 ★ 후보가 있어요. 보드에서 뺄까요?`))return;sets=sets.filter(x=>x!==s);renderBoard();renderVPs()}});
   $('#copyCard').hidden=false;
 }
+const setText=s=>`VP: ${s.vp.kw} ${(s.vp.tags||[]).join(' ')} (톤 ${s.tone})\n`+shown(s).map(({c,i})=>`${i+1}. [${c.angle}] ${c.main} / ${c.sub}`).join('\n');
 
 /* ---------- actions ---------- */
 function validate(f,errEl){
@@ -931,7 +998,7 @@ async function doVP(btn,regen){
       if(regen){const done=new Set(pairs(f).filter(x=>(pairRound[x.pair]||1)>MAX_REFRESH).map(x=>x.pair));use=list.filter(v=>!done.has(v.pair)).concat(vps.filter(v=>done.has(v.pair)));
         const order=pairs(f).map(x=>x.pair);use.sort((a,b)=>order.indexOf(a.pair)-order.indexOf(b.pair));}
       const fresh=track(use.filter(v=>!regen||!vps.includes(v)));pairs(f).forEach(x=>{if(!regen||(pairRound[x.pair]||1)<=MAX_REFRESH)pairRound[x.pair]=(pairRound[x.pair]||0)+1});
-      vps=use;sel=0;copies=[];$('#copyCard').hidden=true;renderVPs();
+      vps=use;renderVPs();
       if(regen)toast(`새 컨셉 ${fresh}개를 제안했어요`);
       if(window.innerWidth<900)$('#vpOut').scrollIntoView({behavior:'smooth'});}
     catch(e){$('#err1').hidden=!($('#err1').textContent=aiErr(e))}
@@ -941,14 +1008,12 @@ async function doVP(btn,regen){
 async function regenPair(pair,btn){
   const f=getForm();if(!validate(f,$('#err1')))return;
   if((pairRound[pair]||1)>MAX_REFRESH)return toast(`${pair} 조합은 다시 제안 ${MAX_REFRESH}회를 다 썼어요`);
-  const selObj=vps[sel];const selKey=selObj?selObj.pair:null;pairSeed[pair]=(pairSeed[pair]||0)+1;
+  pairSeed[pair]=(pairSeed[pair]||0)+1;
   await busy(btn,'제안 중',async()=>{
     try{const list=await aiVPs(f,pairs(f).filter(x=>x.pair===pair));if(!list.length)throw new Error('컨셉을 만들지 못했어요. 다시 시도해 주세요.');
       const fresh=track(list);pairRound[pair]=(pairRound[pair]||1)+1;
       const first=vps.findIndex(v=>v.pair===pair);const rest=vps.filter(v=>v.pair!==pair);
       rest.splice(first<0?rest.length:first,0,...list);vps=rest;
-      if(selKey===pair){sel=vps.findIndex(v=>v.pair===pair);copies=[];$('#copyCard').hidden=true;}
-      else sel=Math.max(0,vps.indexOf(selObj));
       renderVPs();
       toast(`${pair} 조합 새 컨셉 ${fresh}개 · 남은 다시 제안 ${MAX_REFRESH-(pairRound[pair]-1)}회`);
       const g=[...document.querySelectorAll('.vpgh .rg')].find(b=>b.dataset.pair===pair);if(g)g.closest('.vpgrp').scrollIntoView({behavior:'smooth',block:'nearest'});}
@@ -956,10 +1021,17 @@ async function regenPair(pair,btn){
   });
   syncRegen();
 }
-async function doCopies(btn){
-  const f=getForm();if(!vps[sel])return;
+/* 고른 VP(또는 보드의 한 세트)의 카피를 한 번에 만들고 보드에 넣는다. 같은 VP의 세트는 새로 만든 것으로 바꾼다 */
+async function doCopies(btn,list){
+  const f=getForm();list=list||vps.filter(v=>picked.has(v.id));if(!list.length)return toast('카피를 만들 VP를 먼저 골라 주세요');
+  const old=sets.filter(s=>list.includes(s.vp)&&s.copies.some(c=>c.star));
+  if(old.length&&!confirm(`${old.map(s=>`'${s.vp.kw}'`).join(', ')} 세트에 ★ 후보가 있어요. 새로 뽑으면 바뀌어요. 계속할까요?`))return;
   await busy(btn,'카피 뽑는 중',async()=>{
-    try{copies=await aiCopies(vps[sel],f);renderCopies();$('#copyCard').scrollIntoView({behavior:'smooth'})}
+    try{const out=await aiCopies(list,f);let n=0;
+      list.forEach(v=>{if(!out[v.id])return;n++;const s={vp:v,tone:f.tone,copies:out[v.id]};const i=sets.findIndex(x=>x.vp===v);i<0?sets.push(s):sets[i]=s});
+      boardTab=list.length===1?list[0].id:'all';renderBoard();renderVPs();
+      if(n<list.length)toast(`${list.length}개 중 ${n}개 VP의 카피만 받았어요 — 빠진 VP는 다시 뽑아 주세요`);
+      $('#copyCard').scrollIntoView({behavior:'smooth'})}
     catch(e){$('#err2').hidden=!($('#err2').textContent=aiErr(e))}
   });
 }
@@ -969,12 +1041,13 @@ $('#genVP').onclick=e=>doVP(e.currentTarget,false);
 $('#regenVP').onclick=e=>doVP(e.currentTarget,true);
 $('#regenTop').onclick=e=>doVP(e.currentTarget,true);
 $('#genCopy').onclick=e=>doCopies(e.currentTarget);
-$('#regenCopy').onclick=e=>doCopies(e.currentTarget);
-$('#copyAll').onclick=()=>{const v=vps[sel];const t=copies.map((c,i)=>`${i+1}. [${c.angle}] ${c.main} / ${c.sub}`).join('\n');navigator.clipboard.writeText(`VP: ${v.kw} ${(v.tags||[]).join(' ')}\n\n`+t).then(()=>toast('전체 복사했어요'))};
+$('#starOnly').onclick=()=>{starOnly=!starOnly;renderBoard()};
+$('#clearBoard').onclick=()=>{if(!confirm('카피 보드를 모두 비울까요? (VP 후보는 그대로 남아요)'))return;sets=[];boardTab='all';renderBoard();renderVPs()};
+$('#copyAll').onclick=()=>{const t=visibleSets().map(setText).join('\n\n');navigator.clipboard.writeText(t).then(()=>toast('보이는 카피를 복사했어요'))};
 $('#csv').onclick=()=>{
-  const f=getForm();const v=vps[sel];const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
-  const rows=[['No','브랜드','타겟','VP 키워드','해시태그','소구각도','메인카피','서브카피','메인 글자수','서브 글자수','의도','후보']]
-    .concat(copies.map((c,i)=>[i+1,f.brand,f.targetKw,v.kw,(v.tags||[]).join(' '),c.angle,c.main,c.sub,c.main.length,c.sub.length,c.why,c.star?'Y':'']));
+  const f=getForm();const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
+  const rows=[['No','브랜드','타겟','조합','VP 키워드','전략 각도','해시태그','톤','소구각도','메인카피','서브카피','메인 글자수','서브 글자수','의도','후보']]
+    .concat(visibleSets().flatMap(s=>shown(s).map(({c,i})=>[i+1,f.brand,f.targetKw,s.vp.pair,s.vp.kw,s.vp.tech||'',(s.vp.tags||[]).join(' '),s.tone,c.angle,c.main,c.sub,c.main.length,c.sub.length,c.why,c.star?'Y':''])));
   const blob=new Blob(['﻿'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv;charset=utf-8'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`${f.brand||'brand'}_컨셉카피.csv`;a.click();
 };
