@@ -206,13 +206,25 @@ body.authed #login{display:none}
 .li .ev{order:6;flex:1 1 100%;min-width:0;font-size:11.5px;color:var(--sub);line-height:1.45}
 #uspList .li .ev{margin-left:58px}
 .li .ev a,.aibox a{color:var(--accent);font-weight:700}
+.ho{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:60}
+.ho[hidden]{display:none}
+.ho-card{background:var(--panel);color:var(--ink);border-radius:16px;max-width:560px;width:100%;max-height:92vh;overflow:auto;padding:20px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.ho-card h3{margin:0 0 4px;font-size:17px}
+.ho-step{display:flex;gap:10px;margin-top:16px}
+.ho-step>b{flex:0 0 22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center}
+.ho-step>div{flex:1;min-width:0}
+.ho-step p{margin:0 0 8px;font-size:13.5px}
+.ho-btns{display:flex;flex-wrap:wrap;gap:8px}
+.ho-btns .btn{flex:1 1 140px}
+.ho textarea{width:100%;min-height:120px;font-size:12.5px}
+.ho-foot{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.ho-foot .btn{flex:1 1 140px}
+.modebadge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent);margin-left:6px}
 .lab-note{font-weight:500;font-size:11.5px;color:var(--sub);margin-left:4px}
 .btn.research{width:100%;margin-bottom:10px}
 .urls{min-height:56px;font-size:13px}
 details.aiset summary{cursor:pointer;font-size:14px;font-weight:800;display:flex;align-items:center;gap:8px}
 details.aiset .hint{font-weight:500}
-.aidot{width:9px;height:9px;border-radius:50%;background:var(--warn)}
-.aidot.on{background:var(--ok)}
 .vpgh .tension{flex:1 1 100%;font-size:12.5px;color:var(--ink);background:var(--bg);border-radius:8px;padding:7px 10px;margin-top:2px}
 .vpgh .tension em{font-style:normal;font-weight:800;color:var(--accent);margin-right:6px}
 .vpgh .cliche{flex:1 1 100%;font-size:11.5px;color:var(--sub)}
@@ -273,10 +285,8 @@ footer{max-width:1280px;margin:0 auto;padding:0 16px 30px;color:var(--sub);font-
 <section>
   <div class="card">
     <details class="aiset" id="aiSet">
-      <summary><span class="aidot" id="aiDot"></span>AI 연결 <span id="aiState" class="hint"></span></summary>
-      <label class="f" for="aiKeyIn">Anthropic API 키</label>
-      <div class="row"><input type="password" id="aiKeyIn" autocomplete="off" spellcheck="false" placeholder="sk-ant-…"><button class="btn ghost sm" id="aiKeyClear" style="flex:0 0 auto">지우기</button></div>
-      <div class="hint">URL 분석·소비자 조사·VP 생성에 쓰여요. 키는 이 브라우저에만 저장되고 Anthropic API로만 보내져요. 실행할 때마다 이 키의 계정에 사용료가 나가요 (웹 검색 포함).</div>
+      <summary>AI 사용 방법 <span class="modebadge">API 키 없음</span></summary>
+      <div class="hint" style="margin-top:8px">분석·조사·VP·카피 버튼을 누르면 요청문이 복사되고 Claude·ChatGPT 채팅이 열려요. 붙여 넣어 보내고, 받은 답(마지막 JSON 코드 블록)을 복사해 이 화면에 붙여 넣으면 끝이에요. API 키는 쓰지 않아요.</div>
     </details>
   </div>
 
@@ -400,6 +410,23 @@ footer{max-width:1280px;margin:0 auto;padding:0 16px 30px;color:var(--sub);font-
 <footer>입력값은 페이지에 들어올 때마다 비워져요. 저장한 브랜드는 이 브라우저에 보관되며 '브랜드 관리'에서 불러올 수 있어요. 생성된 카피는 초안이므로 광고 심의 기준(최상급·효능 표현 등)을 꼭 확인한 뒤 사용하세요.</footer>
 </div>
 <div class="toast" id="toast"></div>
+<div class="ho" id="ho" hidden role="dialog" aria-modal="true" aria-labelledby="hoTitle">
+  <div class="ho-card">
+    <h3 id="hoTitle">AI 채팅으로 진행하기</h3>
+    <div class="hint" id="hoDesc">API 키 없이 내 Claude·ChatGPT 채팅을 써요 (무료 계정도 가능).</div>
+    <div class="ho-step"><b>1</b><div>
+      <p>요청문을 복사해 AI 채팅을 엽니다. 새 대화 입력창에 <b>붙여 넣기(Ctrl+V)</b> 후 보내 주세요.</p>
+      <div class="ho-btns"><button class="btn" id="hoClaude">Claude에서 열기</button><button class="btn ghost" id="hoGpt">ChatGPT에서 열기</button><button class="btn ghost" id="hoCopy">요청문만 복사</button></div>
+      <div class="hint" style="margin-top:6px">웹 검색이 켜져 있어야 URL·리뷰를 읽을 수 있어요. 1~3분 걸릴 수 있어요.</div>
+    </div></div>
+    <div class="ho-step"><b>2</b><div>
+      <p>답이 끝나면 마지막 <b>JSON 코드 블록</b>(또는 답 전체)을 복사해 아래에 붙여 넣으세요.</p>
+      <textarea id="hoIn" spellcheck="false" placeholder="여기에 AI 답을 붙여 넣기"></textarea>
+      <div class="err" id="hoErr" hidden></div>
+    </div></div>
+    <div class="ho-foot"><button class="btn" id="hoApply">결과 적용</button><button class="btn ghost" id="hoAlt" hidden></button><button class="btn ghost" id="hoCancel">닫기</button></div>
+  </div>
+</div>
 
 <script>
 /* 로그인 — 정적 페이지용 접근 제한(화면 잠금). 비밀번호는 평문 대신 SHA-256 해시로만 비교 */
@@ -547,7 +574,7 @@ function saveBrand(asNew){
 $('#saveBrand').onclick=()=>saveBrand();$('#saveAsNew').onclick=()=>saveBrand(true);
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='s'&&!$('#viewStudio').hidden){e.preventDefault();saveBrand()}});
 function saveDraftOnly(){}
-document.addEventListener('input',e=>{if(e.target.id!=='aiKeyIn'&&e.target.closest('#viewStudio main section:first-child'))saveDraft()});
+document.addEventListener('input',e=>{if(e.target.closest('#viewStudio main section:first-child'))saveDraft()});
 
 /* views */
 function showView(v){
@@ -625,39 +652,42 @@ function pairs(f){
   return f.pps.map(p=>{const u=f.usps[p.u]||f.usps[0];return {u:{k:u.k||u.t,t:u.t},p:{k:p.k||p.t,t:p.t},ui:p.u,no:p.no,pair:`${p.u+1}-${p.no}`}}).filter(x=>x.u.k&&x.p.k);
 }
 
-/* ---------- AI (Claude) — 키는 이 브라우저에만 저장, api.anthropic.com 으로만 전송 ---------- */
-const AI_KEY='ccs_ai_key', AI_MODEL='claude-opus-5-5';
-const SDK_URL='https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.7.0/+esm';
-const aiKey=()=>{try{return localStorage.getItem(AI_KEY)||''}catch(e){return ''}};
-let _client=null,_clientKey='';
-async function aiClient(){
-  const key=aiKey();if(!key)throw new Error('AI 연결 칸에 Anthropic API 키를 먼저 넣어 주세요');
-  if(_client&&_clientKey===key)return _client;
-  const mod=await import(SDK_URL);const Anthropic=mod.default||mod.Anthropic;
-  _client=new Anthropic({apiKey:key,dangerouslyAllowBrowser:true});_clientKey=key;return _client;
+/* AI는 API 키 없이 사용자의 Claude·ChatGPT 채팅으로 처리한다 (회사 규칙: 개인 API 키 사용 금지) */
+const WEB_SEARCH=()=>'web', WEB_FETCH=()=>'web'; // 요청문에 '웹 검색 필요'를 표시하는 용도
+/* 요청문을 Claude·ChatGPT 채팅으로 넘기고, 사용자가 답을 붙여 넣는다 */
+const CANCEL='__cancel__';
+function chatPrompt(system,prompt,tools){
+  const web=tools&&tools.length;
+  return `아래 [작업 지침]에 따라 [요청]을 처리해 주세요.\n`+
+    (web?`- 웹 검색과 웹페이지 읽기 기능을 반드시 사용해 실제 페이지·리뷰를 확인하세요. 지침의 web_fetch 는 'URL 직접 읽기', web_search 는 '웹 검색'입니다.\n`:'')+
+    `- 중간 설명은 짧게 하고, 맨 마지막에 지침의 형식 그대로 \`\`\`json 코드 블록 하나를 출력하세요.\n\n[작업 지침]\n${system}\n\n[요청]\n${prompt}`;
 }
-const WEB_SEARCH=n=>({type:'web_search_20260209',name:'web_search',max_uses:n,user_location:{type:'approximate',country:'KR',timezone:'Asia/Seoul'}});
-const WEB_FETCH=n=>({type:'web_fetch_20260209',name:'web_fetch',max_uses:n,max_content_tokens:40000});
-/* 한 번의 작업 = 요청 1개(+ pause_turn 이어 받기). 마지막 text 를 돌려준다 */
-async function askClaude({system,prompt,tools,effort='high',onStep}){
-  const client=await aiClient();
-  const messages=[{role:'user',content:prompt}];let msg;
-  for(let turn=0;turn<6;turn++){
-    const stream=client.beta.messages.stream({
-      model:AI_MODEL,max_tokens:32000,system,messages,tools,
-      output_config:{effort},
-      betas:['server-side-fallback-2026-07-01'],fallbacks:'default'
-    });
-    if(onStep)stream.on('contentBlock',b=>{
-      if(b.type==='server_tool_use'){const i=b.input||{};onStep(b.name==='web_fetch'?`페이지 읽는 중 · ${String(i.url||'').slice(0,60)}`:`검색 중 · ${i.query||''}`)}
-    });
-    msg=await stream.finalMessage();
-    if(msg.stop_reason==='refusal')throw new Error('AI가 이 요청을 처리하지 않았어요. 입력 내용을 바꿔 다시 시도해 주세요.');
-    if(msg.stop_reason!=='pause_turn')break;
-    messages.push({role:'assistant',content:msg.content}); // 서버 도구가 길어져 멈춘 경우 이어서 받기
-  }
-  if(msg.stop_reason==='max_tokens')throw new Error('응답이 너무 길어 잘렸어요. 항목 수를 줄여 다시 시도해 주세요.');
-  return msg.content.filter(b=>b.type==='text').map(b=>b.text).join('');
+function handoff({title,text,alt}){
+  return new Promise((resolve,reject)=>{
+    const ho=$('#ho'),inp=$('#hoIn'),er=$('#hoErr');
+    $('#hoTitle').textContent=title||'AI 채팅으로 진행하기';inp.value='';er.hidden=true;ho.hidden=false;
+    const altB=$('#hoAlt');altB.hidden=!alt;if(alt)altB.textContent=alt.label;
+    const copy=()=>navigator.clipboard.writeText(text).then(()=>true,()=>false);
+    const open=async base=>{const ok=await copy();const q=encodeURIComponent(text);
+      window.open(q.length<6000?base+q:base.replace(/[?&]q=$/,''),'_blank','noopener');
+      toast(ok?'요청문을 복사했어요 — 채팅 입력창에 붙여 넣어 보내 주세요':'복사가 막혔어요 — [요청문만 복사]를 다시 눌러 주세요')};
+    const done=v=>{ho.hidden=true;['hoClaude','hoGpt','hoCopy','hoApply','hoAlt','hoCancel'].forEach(id=>$('#'+id).onclick=null);document.removeEventListener('keydown',esc_);v===CANCEL?reject(new Error(CANCEL)):resolve(v)};
+    const esc_=e=>{if(e.key==='Escape')done(CANCEL)};document.addEventListener('keydown',esc_);
+    $('#hoClaude').onclick=()=>open('https://claude.ai/new?q=');
+    $('#hoGpt').onclick=()=>open('https://chatgpt.com/?q=');
+    $('#hoCopy').onclick=async()=>toast(await copy()?'요청문을 복사했어요':'복사가 막혔어요 — 브라우저 권한을 확인해 주세요');
+    $('#hoCancel').onclick=()=>done(CANCEL);
+    altB.onclick=()=>done(null);
+    $('#hoApply').onclick=()=>{const v=inp.value.trim();
+      if(!v){er.textContent='AI 답을 붙여 넣어 주세요';er.hidden=false;return}
+      try{parseJSON(v);done(v)}catch(e){er.textContent='JSON을 찾지 못했어요. 답 마지막의 ```json 코드 블록 전체를 복사해 붙여 넣어 주세요.';er.hidden=false}};
+    setTimeout(()=>$('#hoClaude').focus(),0);
+  });
+}
+/* AI 채팅으로 넘긴다. alt 를 고르면 null 을 돌려준다 */
+async function runAI({system,prompt,tools,effort,onStep,title,alt}){
+  if(onStep)onStep('AI 채팅 결과를 기다리고 있어요 — 열린 창의 안내를 따라 주세요');
+  return handoff({title,text:chatPrompt(system,prompt,tools),alt});
 }
 function parseJSON(text){
   const fence=[...text.matchAll(/```(?:json)?\s*([\s\S]*?)```/g)].map(m=>m[1]);
@@ -666,10 +696,7 @@ function parseJSON(text){
   throw new Error('AI 응답을 읽지 못했어요. 다시 시도해 주세요.');
 }
 const aiErr=e=>{const m=(e&&e.message)||String(e);
-  if(/401|authentication|invalid x-api-key/i.test(m))return 'API 키가 맞지 않아요. AI 연결에서 키를 확인해 주세요.';
-  if(/429|rate/i.test(m))return '요청이 몰려 잠시 막혔어요. 1분 뒤 다시 시도해 주세요.';
-  if(/credit|billing|balance/i.test(m))return 'API 크레딧이 부족해요. Anthropic 콘솔에서 결제 상태를 확인해 주세요.';
-  if(/Failed to fetch|NetworkError|import/i.test(m))return '네트워크 오류예요. 인터넷 연결을 확인하고 다시 시도해 주세요.';
+  if(m===CANCEL)return '';
   return m};
 const srcHTML=s=>{if(!s)return '';const m=String(s).match(/https?:\/\/[^\s)]+/);const txt=esc(String(s).replace(/https?:\/\/[^\s)]+/,'').trim());
   return (txt?txt+' ':'')+(m?`<a href="${esc(m[0])}" target="_blank" rel="noopener noreferrer">출처</a>`:'')};
@@ -694,7 +721,7 @@ async function analyzeUrls(btn){
   const st=$('#urlStatus');
   await busy(btn,'분석 중',async()=>{
     try{st.hidden=false;st.textContent='페이지를 읽고 있어요… (30초~2분)';
-      const txt=await askClaude({system:SYS_BRAND,effort:'medium',tools:[WEB_FETCH(8),WEB_SEARCH(5)],onStep:s=>st.textContent=s,
+      const txt=await runAI({title:'URL로 브랜드 · USP 분석',system:SYS_BRAND,effort:'medium',tools:[WEB_FETCH(8),WEB_SEARCH(5)],onStep:s=>st.textContent=s,
         prompt:`다음 URL을 읽고 브랜드 정보와 USP를 뽑아 주세요.\n${urls.map((u,i)=>`${i+1}. ${u}`).join('\n')}`+($('#brand').value.trim()?`\n(사용자가 적은 브랜드명: ${$('#brand').value.trim()})`:'')});
       const j=parseJSON(txt);
       const fill=(id,v)=>{if(v&&!$(id).value.trim())$(id).value=v};
@@ -703,7 +730,7 @@ async function analyzeUrls(btn){
       if(!list.length)throw new Error('페이지에서 USP를 찾지 못했어요. 상품 상세페이지 주소를 추가해 보세요.');
       $('#uspList').innerHTML='';list.forEach(u=>addItem('usp',u.t||'',u.k||'',undefined,u.src||''));renumber();markDirty();
       st.textContent=`USP ${list.length}개를 찾았어요 — 직접 고치거나 추가해도 돼요.`;toast('브랜드 분석 완료');
-    }catch(e){st.hidden=true;err.textContent=aiErr(e);err.hidden=false}
+    }catch(e){st.hidden=true;err.hidden=!(err.textContent=aiErr(e))}
   });
 }
 
@@ -731,7 +758,7 @@ async function researchPPs(btn){
   const st=$('#ppStatus');const us=f.usps.filter(u=>u.k||u.t);
   await busy(btn,'조사 중',async()=>{
     try{st.hidden=false;st.textContent='소비자 리뷰·커뮤니티를 찾고 있어요… (1~3분)';
-      const txt=await askClaude({system:SYS_PP,effort:'high',tools:[WEB_SEARCH(12),WEB_FETCH(6)],onStep:s=>st.textContent=s,
+      const txt=await runAI({title:'소비자 조사로 Pain Point 찾기',system:SYS_PP,effort:'high',tools:[WEB_SEARCH(12),WEB_FETCH(6)],onStep:s=>st.textContent=s,
         prompt:`브랜드: ${f.brand}\n카테고리: ${f.category||'(미입력)'}\n브랜드 소개: ${f.about||'(미입력)'}\n타겟: ${f.targetKw||'(미선택)'} ${f.target||''}\n참고 URL: ${f.urls||'(없음)'}\nUSP 목록:\n${us.map((u,i)=>`${i+1}. ${u.k} — ${u.t}`).join('\n')}\n\n이 타겟이 이 카테고리 제품·서비스를 쓰면서 겪는 Pain Point를 조사해 주세요.`});
       const j=parseJSON(txt);const list=(j.pps||[]).filter(p=>p&&(p.k||p.t));
       if(!list.length)throw new Error('조사 결과에서 Pain Point를 찾지 못했어요. 카테고리·타겟을 채우고 다시 시도해 주세요.');
@@ -740,7 +767,7 @@ async function researchPPs(btn){
         const ev=[p.level?`[${p.level}]`:'',p.fit==='약함'?'[매칭 약함]':'',p.ev||''].filter(Boolean).join(' ');addItem('pp',p.t||'',p.k||'',u,ev)});
       renumber();markDirty();
       st.innerHTML=`<b>조사 요약</b> ${esc(j.summary||'')} — Pain Point와 매칭 USP는 직접 고치거나 추가해도 돼요.`;toast(`Pain Point ${list.length}개를 찾았어요`);
-    }catch(e){st.hidden=true;err.textContent=aiErr(e);err.hidden=false}
+    }catch(e){st.hidden=true;err.hidden=!(err.textContent=aiErr(e))}
   });
 }
 
@@ -772,7 +799,7 @@ async function aiVPs(f,list){
   const prompt=`브랜드: ${f.brand}\n카테고리: ${f.category||'-'}\n브랜드 소개: ${f.about||'-'}\n필수 표기/금지 표현: ${f.rules||'-'}\n타겟: ${f.targetKw} ${f.target||''}\n\n전체 USP:\n${f.usps.filter(u=>u.k||u.t).map((u,i)=>`${i+1}. ${u.k} — ${u.t}`).join('\n')}\n\nVP를 만들 매칭 쌍:\n`+
     list.map(x=>{const p=f.pps.find(q=>q.no===x.no)||{};const avoid=[...(pairHist[x.pair]||[])];
       return `[${x.pair}] USP: ${x.u.k} — ${x.u.t||''}\n      P.P: ${x.p.k} — ${x.p.t||''}${p.src?`\n      소비자 근거: ${p.src}`:''}${avoid.length?`\n      이미 제안한 이름(겹치지 말 것, 비슷한 변형도 금지): ${avoid.join(', ')}`:''}`}).join('\n');
-  const j=parseJSON(await askClaude({system:SYS_VP,effort:'high',tools:undefined,prompt}));
+  const j=parseJSON(await runAI({title:'전략적 VP 만들기',system:SYS_VP,effort:'high',tools:undefined,prompt}));
   const res=[];
   (j.pairs||[]).forEach(g=>{const x=list.find(y=>y.pair===String(g.pair));if(!x)return;
     (g.concepts||[]).slice(0,3).forEach(c=>{if(!c||!c.kw)return;const sc=c.scores||{};
@@ -813,7 +840,28 @@ let tone='친근';
 function renderTones(){
   $('#tones').innerHTML=Object.entries(TONES).map(([k,t])=>`<button data-t="${k}" class="${k===tone?'on':''}"><b>${k}</b><small>${t.desc}</small><i>${esc(t.ex)}</i></button>`).join('');
   document.querySelectorAll('#tones button').forEach(b=>b.onclick=()=>{tone=b.dataset.t;renderTones();saveDraft();
-    if(copies.length){copies=ruleCopies(vps[sel],getForm());renderCopies();toast(`'${tone}' 톤으로 다시 뽑았어요`)}});
+    if(copies.length)toast(`'${tone}' 톤 선택 — [다시 뽑기]를 누르면 이 톤으로 다시 만들어요`)});
+}
+const SYS_COPY=`당신은 퍼포먼스 광고(메타·구글·네이버 배너) 카피라이터입니다. 선택된 VP를 중심으로 컨셉 카피 10개를 씁니다.
+규칙
+- 10개는 주어진 소구 각도 10개를 순서대로 하나씩 쓴다.
+- 메인 카피 ${MAIN_MAX}자 이내, 서브 카피 ${SUB_MAX}자 이내(공백 포함). 넘기지 않는다.
+- VP 키워드는 10개 중 5개 이상에 자연스럽게 넣는다. 나머지는 VP 문장의 약속을 다른 말로 전한다.
+- 타겟이 겪는 장면이 보이게 쓴다. USP·P.P 단어를 그대로 나열하거나 "A엔 B" 식으로 기계적으로 잇지 않는다.
+- 근거(USP·RTB)에 없는 수치·효능을 만들지 않는다. 최상급(최고·1위·100%)과 브랜드 금지 표현은 쓰지 않는다.
+- 주어진 톤을 지킨다. 서로 다른 카피끼리 같은 문장 구조를 반복하지 않는다.
+- why 는 이 카피가 노리는 반응을 한 문장으로.
+출력: 설명 없이 아래 JSON 하나만 \`\`\`json 블록으로.
+{"copies":[{"angle":"소구 각도","main":"메인","sub":"서브","why":"의도"}]}`;
+async function aiCopies(v,f){
+  const T=TONES[f.tone]||TONES['친근'];
+  const prompt=`브랜드: ${f.brand}\n카테고리: ${f.category||'-'}\n브랜드 소개: ${f.about||'-'}\n필수 표기/금지 표현: ${f.rules||'-'}\n타겟: ${f.targetKw} ${f.target||''}\n\n선택한 VP 키워드: ${v.kw}\nVP 문장: ${v.meaning||'-'}\n진짜 긴장: ${v.tension||'-'}\n근거(RTB): ${v.rtb||'-'}\n매칭 USP: ${v.usp}\n매칭 P.P: ${v.pp}\n\n톤: ${f.tone} — ${T.ai}\n\n소구 각도 10개(순서대로):\n${ANGLES.map(([a,w],i)=>`${i+1}. ${a} — ${w}`).join('\n')}`;
+  const txt=await runAI({title:'컨셉 카피 10개 뽑기',system:SYS_COPY,effort:'medium',prompt,alt:{label:'AI 없이 템플릿으로'}});
+  if(txt==null)return ruleCopies(v,f);
+  const list=(parseJSON(txt).copies||[]).filter(c=>c&&c.main).slice(0,10)
+    .map((c,i)=>({angle:c.angle||(ANGLES[i]||['컨셉'])[0],main:String(c.main).trim(),sub:String(c.sub||'').trim(),why:c.why||(ANGLES[i]||[,''])[1]}));
+  if(!list.length)throw new Error('카피를 읽지 못했어요. 다시 시도해 주세요.');
+  return list;
 }
 function ruleCopies(v,f){
   const x={pp:v.pp,usp:v.usp,kw:v.kw,b:f.brand,tk:f.targetKw,cat:f.category};const T=TONES[f.tone]||TONES['친근'];
@@ -886,7 +934,7 @@ async function doVP(btn,regen){
       vps=use;sel=0;copies=[];$('#copyCard').hidden=true;renderVPs();
       if(regen)toast(`새 컨셉 ${fresh}개를 제안했어요`);
       if(window.innerWidth<900)$('#vpOut').scrollIntoView({behavior:'smooth'});}
-    catch(e){$('#err1').textContent=aiErr(e);$('#err1').hidden=false}
+    catch(e){$('#err1').hidden=!($('#err1').textContent=aiErr(e))}
   });
   syncRegen();
 }
@@ -904,24 +952,19 @@ async function regenPair(pair,btn){
       renderVPs();
       toast(`${pair} 조합 새 컨셉 ${fresh}개 · 남은 다시 제안 ${MAX_REFRESH-(pairRound[pair]-1)}회`);
       const g=[...document.querySelectorAll('.vpgh .rg')].find(b=>b.dataset.pair===pair);if(g)g.closest('.vpgrp').scrollIntoView({behavior:'smooth',block:'nearest'});}
-    catch(e){$('#err2').textContent=aiErr(e);$('#err2').hidden=false}
+    catch(e){$('#err2').hidden=!($('#err2').textContent=aiErr(e))}
   });
   syncRegen();
 }
 async function doCopies(btn){
   const f=getForm();if(!vps[sel])return;
   await busy(btn,'카피 뽑는 중',async()=>{
-    try{copies=ruleCopies(vps[sel],f);renderCopies();$('#copyCard').scrollIntoView({behavior:'smooth'})}
-    catch(e){$('#err2').textContent=aiErr(e);$('#err2').hidden=false}
+    try{copies=await aiCopies(vps[sel],f);renderCopies();$('#copyCard').scrollIntoView({behavior:'smooth'})}
+    catch(e){$('#err2').hidden=!($('#err2').textContent=aiErr(e))}
   });
 }
 $('#analyzeUrl').onclick=e=>analyzeUrls(e.currentTarget);
 $('#researchPP').onclick=e=>researchPPs(e.currentTarget);
-function renderAiState(){const on=!!aiKey();$('#aiDot').classList.toggle('on',on);$('#aiState').textContent=on?'연결됨':'API 키 필요';$('#aiSet').open=!on}
-$('#aiKeyIn').value=aiKey();
-$('#aiKeyIn').oninput=e=>{try{const v=e.target.value.trim();v?localStorage.setItem(AI_KEY,v):localStorage.removeItem(AI_KEY)}catch(x){}renderAiState()};
-$('#aiKeyClear').onclick=()=>{$('#aiKeyIn').value='';try{localStorage.removeItem(AI_KEY)}catch(x){}renderAiState();toast('API 키를 지웠어요')};
-renderAiState();
 $('#genVP').onclick=e=>doVP(e.currentTarget,false);
 $('#regenVP').onclick=e=>doVP(e.currentTarget,true);
 $('#regenTop').onclick=e=>doVP(e.currentTarget,true);
@@ -940,7 +983,7 @@ $('#sample').onclick=()=>{setForm({brand:'순면하루',category:'생리대',ton
   pps:[{k:'피부 트러블',t:'오래 착용하면 생기는 피부 트러블',u:0},{k:'냄새 걱정',t:'하루 종일 신경 쓰이는 냄새',u:1}]});setEditing('');refreshBrands('');resetOut();saveDraftOnly();toast('예시를 채웠어요')};
 
 /* 처음 들어오면 입력값은 항상 빈 상태로 시작 (저장된 브랜드는 유지) */
-['ccs_mode','ccs_key','ccs_model'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});setForm({});editing='';LS.set('ccs_editing','');try{localStorage.removeItem('ccs_draft')}catch(e){}refreshBrands('');dirty=false;renderEditing();showView('studio');
+['ccs_mode','ccs_key','ccs_model','ccs_ai_key'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});setForm({});editing='';LS.set('ccs_editing','');try{localStorage.removeItem('ccs_draft')}catch(e){}refreshBrands('');dirty=false;renderEditing();showView('studio');
 })();
 </script>
 </body>
