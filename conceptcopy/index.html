@@ -577,9 +577,32 @@ function refreshBrands(selName){
   if(!$('#viewBrands').hidden) renderMgr();
 }
 function loadBrand(n){
-  if(dirty&&!confirm('저장하지 않은 변경사항이 있어요. 그래도 불러올까요?')){refreshBrands(editing);return false}
-  const b=getBrands();setForm(n?b[n]:{});setEditing(n&&b[n]?n:'');refreshBrands(editing);resetOut();saveDraftOnly();return true;
+  const unsaved=dirty||(!editing&&(vps.length||sets.length));
+  if(unsaved&&!confirm('저장하지 않은 변경사항(또는 아직 저장 안 한 VP·카피)이 있어요. 그래도 불러올까요?')){refreshBrands(editing);return false}
+  if(_pt)persistOut();const b=getBrands();setForm(n?b[n]:{});setEditing(n&&b[n]?n:'');refreshBrands(editing);resetOut();restoreOut(n&&b[n]?b[n].out:null);saveDraftOnly();return true;
 }
+/* 도출 결과(VP 후보·고른 VP·카피 보드·다시 제안 이력)를 브랜드에 함께 저장 */
+function outState(){
+  if(!vps.length&&!sets.length)return null;
+  const hist={};Object.entries(pairHist).forEach(([k,s])=>hist[k]=[...s]);
+  return {vps,picked:[...picked],sets:sets.map(s=>({vp:s.vp,tone:s.tone,copies:s.copies})),vpSeq,pairHist:hist,pairRound,pairSeed,savedAt:new Date().toISOString()};
+}
+function restoreOut(o){
+  if(!o||(!(o.vps||[]).length&&!(o.sets||[]).length))return;
+  vps=o.vps||[];vpSeq=Math.max(o.vpSeq||0,...vps.map(v=>v.id||0),...(o.sets||[]).map(s=>(s.vp||{}).id||0));
+  picked=new Set(o.picked||[]);pairRound=o.pairRound||{};pairSeed=o.pairSeed||{};
+  pairHist={};Object.entries(o.pairHist||{}).forEach(([k,a])=>pairHist[k]=new Set(a));
+  sets=(o.sets||[]).filter(s=>s&&s.vp&&(s.copies||[]).length).map(s=>({vp:vps.find(v=>v.id===s.vp.id)||s.vp,tone:s.tone||'친근',copies:s.copies}));
+  if(vps.length){renderVPs();syncRegen()}
+  renderBoard();
+}
+/* 저장된 브랜드를 수정 중이면 결과가 바뀔 때마다 그 브랜드에 바로 반영 (입력칸 변경은 [저장]을 눌러야 반영) */
+let _pt=0;
+function persistOut(){
+  clearTimeout(_pt);if(!editing)return;const b=getBrands();if(!b[editing])return;
+  b[editing].out=outState();LS.set('ccs_brands',b);
+}
+const persistSoon=()=>{clearTimeout(_pt);_pt=setTimeout(persistOut,500)};
 $('#brandList').onchange=e=>loadBrand(e.target.value);
 function saveBrand(asNew){
   const f=getForm();if(!f.brand){toast('브랜드명을 입력하세요');$('#brand').focus();return}
@@ -590,12 +613,9 @@ function saveBrand(asNew){
   if(cur&&cur!==f.brand){ if(!confirm(`'${cur}' 브랜드 이름을 '${f.brand}'(으)로 바꿔 저장할까요?\n(새 브랜드로 따로 저장하려면 취소 후 '새 브랜드로 저장'을 누르세요)`))return; }
   const prev=(cur&&b[cur])||b[f.brand]||{};
   if(cur&&cur!==f.brand) delete b[cur];
-  b[f.brand]={...f,createdAt:prev.createdAt||now,updatedAt:now};
-  if(!cur){ // 새 브랜드로 저장 → 입력값 리셋
-    LS.set('ccs_brands',b);setForm({});setEditing('');refreshBrands('');resetOut();
-    toast(`'${f.brand}' 저장 완료 · 입력칸을 비웠어요`);window.scrollTo(0,0);return;
-  }
-  putBrands(b);setEditing(f.brand);refreshBrands(f.brand);toast('변경사항을 저장했어요');
+  b[f.brand]={...f,out:outState(),createdAt:prev.createdAt||now,updatedAt:now};
+  const res=sets.length?` · VP ${vps.length}개 · 카피 ${sets.reduce((n,s)=>n+s.copies.length,0)}개 포함`:(vps.length?` · VP ${vps.length}개 포함`:'');
+  putBrands(b);setEditing(f.brand);refreshBrands(f.brand);toast(cur?`변경사항을 저장했어요${res}`:`'${f.brand}' 저장 완료${res}`);
 }
 $('#saveBrand').onclick=()=>saveBrand();$('#saveAsNew').onclick=()=>saveBrand(true);
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='s'&&!$('#viewStudio').hidden){e.preventDefault();saveBrand()}});
@@ -627,6 +647,7 @@ function renderMgr(){
       <div class="row2"><b>USP ${us.length}</b><div class="chs">${us.map((u,i)=>`<span><i>${i+1}</i>${esc(u.k||u.t)}</span>`).join('')||'<span>-</span>'}</div></div>
       <div class="row2"><b>타겟</b><div class="chs"><span>${esc(demoOf(f))}</span>${f.target?`<span>${esc(f.target)}</span>`:''}</div></div>
       <div class="row2"><b>Pain Point ${ps.length}</b><div class="chs">${ps.map((p,i)=>`<span><i>${(p.u!=null?p.u:i)+1}-${i+1}</i>${esc(p.k||p.t)}</span>`).join('')||'<span>-</span>'}</div></div>
+      ${f.out&&((f.out.vps||[]).length||(f.out.sets||[]).length)?`<div class="row2"><b>도출 결과</b><div class="chs"><span>VP ${(f.out.vps||[]).length}</span><span>카피 세트 ${(f.out.sets||[]).length}</span>${(f.out.sets||[]).slice(0,4).map(s=>`<span>${esc(s.vp.kw)}</span>`).join('')}</div></div>`:''}
       <div class="acts"><button class="btn sm" data-a="edit">수정하기</button><button class="btn ghost sm" data-a="dup">복제</button><button class="btn ghost sm del" data-a="del">삭제</button></div>
     </div>`}).join('');
   document.querySelectorAll('#mgrGrid .bcard button').forEach(btn=>btn.onclick=()=>{
@@ -919,7 +940,7 @@ function renderVPs(){
   document.querySelectorAll('.vp').forEach(el=>{const v=vps[+el.dataset.i];
     el.onclick=e=>{if(e.target.closest('.kwv,.has'))return;picked.has(v.id)?picked.delete(v.id):picked.add(v.id);el.classList.toggle('on',picked.has(v.id));syncPick()};
     const kw=el.querySelector('.kwv');kw.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();kw.blur()}};
-    kw.oninput=()=>{v.kw=kw.textContent.trim();v.tags=[tag(v.kw)];const t=el.querySelector('.tags');if(t)t.innerHTML=v.tags.map(x=>`<span>${esc(x)}</span>`).join('')};
+    kw.oninput=()=>{v.kw=kw.textContent.trim();persistSoon();v.tags=[tag(v.kw)];const t=el.querySelector('.tags');if(t)t.innerHTML=v.tags.map(x=>`<span>${esc(x)}</span>`).join('')};
     kw.onblur=()=>{if(sets.some(s=>s.vp===v))renderBoard()};
     const go=el.querySelector('.has');if(go)go.onclick=()=>{boardTab=v.id;renderBoard();$('#copyCard').scrollIntoView({behavior:'smooth'})}});
   document.querySelectorAll('.vpsel button').forEach(b=>b.onclick=()=>{
@@ -934,6 +955,7 @@ function renderVPs(){
 }
 const lenCls=(n,max)=>n<=max?'ok':'warn';
 function syncPick(){
+  persistSoon();
   [...picked].forEach(id=>{if(!vps.some(v=>v.id===id))picked.delete(id)});
   const n=picked.size;const pc=$('#pickCnt');if(pc)pc.innerHTML=n?`<b>${n}개</b> 골랐어요`:'카드를 눌러 카피 만들 VP를 고르세요';
   const b=$('#genCopy');b.disabled=!n;b.textContent=n?`고른 VP ${n}개로 카피 ${n*10}개 한 번에 뽑기`:'VP를 골라 주세요';
@@ -942,6 +964,7 @@ function syncPick(){
 const visibleSets=()=>boardTab==='all'?sets:sets.filter(s=>s.vp.id===boardTab);
 const shown=s=>s.copies.map((c,i)=>({c,i})).filter(x=>!starOnly||x.c.star);
 function renderBoard(){
+  persistSoon();
   if(!sets.length){$('#copyCard').hidden=true;return}
   if(boardTab!=='all'&&!sets.some(s=>s.vp.id===boardTab))boardTab='all';
   const f=getForm();const stars=sets.reduce((n,s)=>n+s.copies.filter(c=>c.star).length,0);
@@ -962,7 +985,7 @@ function renderBoard(){
       <div class="why">${esc(c.why)}</div>
       <div class="acts"><button data-a="copy">복사</button><button data-a="star" class="st">${c.star?'★ 선택됨':'☆ 후보'}</button></div></div>`).join(''):'<div class="hint">이 VP에는 아직 ★ 후보가 없어요.</div>'}</div></div>`}).join('');
   const setOf=el=>sets.find(s=>s.vp.id===+el.closest('.bset').dataset.v);
-  document.querySelectorAll('.cp [contenteditable]').forEach(el=>el.oninput=()=>{const card=el.closest('.cp');const s=setOf(el);const c=s.copies[+card.dataset.i];c[el.dataset.k]=el.textContent.trim();const L=card.querySelector('.len');L.textContent=c.main.length+'/'+c.sub.length+'자';L.className='len '+lenCls(c.main.length,MAIN_MAX)});
+  document.querySelectorAll('.cp [contenteditable]').forEach(el=>el.oninput=()=>{const card=el.closest('.cp');const s=setOf(el);const c=s.copies[+card.dataset.i];c[el.dataset.k]=el.textContent.trim();persistSoon();const L=card.querySelector('.len');L.textContent=c.main.length+'/'+c.sub.length+'자';L.className='len '+lenCls(c.main.length,MAIN_MAX)});
   document.querySelectorAll('.cp .acts button').forEach(b=>b.onclick=()=>{const s=setOf(b);const c=s.copies[+b.closest('.cp').dataset.i];
     if(b.dataset.a==='copy'){navigator.clipboard.writeText(c.main+'\n'+c.sub).then(()=>toast('복사했어요'))}
     else{c.star=!c.star;renderBoard()}});
