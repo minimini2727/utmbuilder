@@ -138,6 +138,26 @@ textarea{resize:vertical;min-height:72px}
 .bset-h .acts button{border:1px solid var(--line);background:transparent;color:var(--sub);border-radius:7px;padding:4px 9px;font:inherit;font-size:12px;cursor:pointer}
 .bset-h .acts button:hover{color:var(--ink)}
 .btn.sm.on{background:var(--accent-soft);color:var(--accent)}
+.bset-h .vis{margin-top:6px;font-size:12px;color:var(--sub);background:var(--bg);border-radius:8px;padding:6px 8px}
+.bset-h .vis b{color:var(--ink);font-size:12px}
+.mk-card{max-width:980px;overflow-x:hidden}
+.mk-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;margin-top:12px}
+.mk-ctl{min-width:0}
+.mk-ctl .row{min-width:0}
+#mkFile{min-width:0;width:100%;font-size:12.5px}
+@media (max-width:860px){.mk-grid{grid-template-columns:1fr}}
+.mk-prev{background:var(--bg);border-radius:12px;padding:10px;display:flex;align-items:center;justify-content:center}
+.mk-prev canvas{max-width:100%;max-height:68vh;border-radius:6px;box-shadow:0 2px 12px rgba(0,0,0,.15)}
+.mk-ctl label.f{margin-top:12px}
+.mk-ctl .seg2{display:flex;gap:6px;flex-wrap:wrap}
+.mk-ctl .seg2 button{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:6px 10px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.mk-ctl .seg2 button.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.mk-nav{display:flex;align-items:center;gap:8px;margin-top:6px}
+.mk-nav span{font-weight:800;font-size:13px;min-width:56px;text-align:center}
+.mk-nav button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:7px;padding:4px 10px;font:inherit;cursor:pointer}
+.mk-cur{font-size:12.5px;color:var(--sub);margin-top:6px}
+.mk-prompt{font-size:12px;color:var(--sub);background:var(--bg);border-radius:8px;padding:8px 10px;margin-top:6px;max-height:110px;overflow:auto;white-space:pre-wrap}
+input[type=color]{width:44px;height:32px;border:1px solid var(--line);border-radius:8px;padding:2px;background:var(--panel);cursor:pointer}
 .bset .copies{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
 .bset .cp{padding:10px 11px;gap:4px}
 .bset .cp .main{font-size:15px}
@@ -436,6 +456,33 @@ footer{max-width:1280px;margin:0 auto;padding:0 16px 30px;color:var(--sub);font-
 <footer>입력값은 페이지에 들어올 때마다 비워져요. 저장한 브랜드는 이 브라우저에 보관되며 '브랜드 관리'에서 불러올 수 있어요. 생성된 카피는 초안이므로 광고 심의 기준(최상급·효능 표현 등)을 꼭 확인한 뒤 사용하세요.</footer>
 </div>
 <div class="toast" id="toast"></div>
+<div class="ho" id="mk" hidden role="dialog" aria-modal="true" aria-labelledby="mkTitle">
+  <div class="ho-card mk-card">
+    <h3 id="mkTitle">배너 시안</h3>
+    <div class="hint" id="mkSub"></div>
+    <div class="mk-grid">
+      <div class="mk-prev"><canvas id="mkCv" width="1080" height="1080"></canvas></div>
+      <div class="mk-ctl">
+        <label class="f" style="margin-top:0">카피</label>
+        <div class="mk-nav"><button id="mkPrev" aria-label="이전 카피">◀</button><span id="mkNo">01/10</span><button id="mkNext" aria-label="다음 카피">▶</button></div>
+        <div class="mk-cur" id="mkCur"></div>
+        <label class="f" for="mkFile">이미지 (상품 사진 또는 AI로 만든 배경)</label>
+        <div class="row"><input type="file" id="mkFile" accept="image/*"><button class="btn ghost sm" id="mkNoImg" style="flex:0 0 auto">빼기</button></div>
+        <div class="hint">이미지는 이 화면에서만 쓰고 저장하지 않아요. 없으면 브랜드 색으로 만들어요.</div>
+        <label class="f">레이아웃</label>
+        <div class="seg2" id="mkLayout"><button data-v="full">풀 이미지</button><button data-v="top">상단 카피</button><button data-v="card">컬러 카드</button></div>
+        <label class="f">비율</label>
+        <div class="seg2" id="mkRatio"><button data-v="1:1">1:1 피드</button><button data-v="4:5">4:5 피드</button><button data-v="9:16">9:16 스토리</button></div>
+        <label class="f" for="mkColor">브랜드 색</label>
+        <div class="row" style="align-items:center"><input type="color" id="mkColor" value="#ff5a1f"><span class="hint" style="margin:0">VP 표시·배경에 쓰여요</span></div>
+        <label class="f">AI 이미지 프롬프트 <span class="hint" id="mkConcept"></span></label>
+        <div class="mk-prompt" id="mkPrompt"></div>
+        <div class="ho-btns" style="margin-top:8px"><button class="btn ghost" id="mkCopyP">프롬프트 복사</button><button class="btn ghost" id="mkOpenGpt">ChatGPT에서 이미지 만들기</button></div>
+      </div>
+    </div>
+    <div class="ho-foot"><button class="btn" id="mkPng">이 시안 PNG 받기</button><button class="btn ghost" id="mkZip">이 VP 10장 한 번에 받기 (ZIP)</button><button class="btn ghost" id="mkClose">닫기</button></div>
+  </div>
+</div>
 <div class="ho" id="ho" hidden role="dialog" aria-modal="true" aria-labelledby="hoTitle">
   <div class="ho-card">
     <h3 id="hoTitle">AI 채팅으로 진행하기</h3>
@@ -585,14 +632,15 @@ function loadBrand(n){
 function outState(){
   if(!vps.length&&!sets.length)return null;
   const hist={};Object.entries(pairHist).forEach(([k,s])=>hist[k]=[...s]);
-  return {vps,picked:[...picked],sets:sets.map(s=>({vp:s.vp,tone:s.tone,copies:s.copies})),vpSeq,pairHist:hist,pairRound,pairSeed,savedAt:new Date().toISOString()};
+  return {vps,picked:[...picked],sets:sets.map(s=>({vp:s.vp,tone:s.tone,copies:s.copies,visual:s.visual})),mock,vpSeq,pairHist:hist,pairRound,pairSeed,savedAt:new Date().toISOString()};
 }
 function restoreOut(o){
   if(!o||(!(o.vps||[]).length&&!(o.sets||[]).length))return;
   vps=o.vps||[];vpSeq=Math.max(o.vpSeq||0,...vps.map(v=>v.id||0),...(o.sets||[]).map(s=>(s.vp||{}).id||0));
   picked=new Set(o.picked||[]);pairRound=o.pairRound||{};pairSeed=o.pairSeed||{};
   pairHist={};Object.entries(o.pairHist||{}).forEach(([k,a])=>pairHist[k]=new Set(a));
-  sets=(o.sets||[]).filter(s=>s&&s.vp&&(s.copies||[]).length).map(s=>({vp:vps.find(v=>v.id===s.vp.id)||s.vp,tone:s.tone||'친근',copies:s.copies}));
+  sets=(o.sets||[]).filter(s=>s&&s.vp&&(s.copies||[]).length).map(s=>({vp:vps.find(v=>v.id===s.vp.id)||s.vp,tone:s.tone||'친근',copies:s.copies,visual:s.visual}));
+  if(o.mock)mock={...mock,...o.mock};
   if(vps.length){renderVPs();syncRegen()}
   renderBoard();
 }
@@ -899,8 +947,14 @@ const SYS_COPY=`당신은 퍼포먼스 광고(메타·구글·네이버 배너) 
 - 근거(USP·RTB)에 없는 수치·효능을 만들지 않는다. 최상급(최고·1위·100%)과 브랜드 금지 표현은 쓰지 않는다.
 - 주어진 톤을 지킨다. 서로 다른 카피끼리 같은 문장 구조를 반복하지 않는다.
 - why 는 이 카피가 노리는 반응을 한 문장으로.
+- VP마다 배너 배경으로 쓸 키 비주얼 1개를 제안한다. concept 는 한국어 한 줄(어떤 장면으로 긴장·해결을 보여 주는지). prompt 는 이미지 생성 AI(ChatGPT·Gemini 등)에 바로 넣을 영어 프롬프트 — 장면·피사체·구도·조명·색감·사진 스타일을 구체적으로 쓰고, 카피를 얹을 빈 공간(negative space) 위치를 적고, 이미지 안에 글자·로고·워터마크를 넣지 말라고 쓴다. 실존 인물·타사 상표·의약 효능 연출은 피한다.
 출력: 설명 없이 아래 JSON 하나만 \`\`\`json 블록으로.
-{"sets":[{"id":"VP 번호","copies":[{"angle":"소구 각도","main":"메인","sub":"서브","why":"의도"}]}]}`;
+{"sets":[{"id":"VP 번호","visual":{"concept":"키 비주얼 한 줄","prompt":"English image prompt"},"copies":[{"angle":"소구 각도","main":"메인","sub":"서브","why":"의도"}]}]}`;
+/* AI 없이 만들 때의 기본 이미지 프롬프트 */
+function ruleVisual(v,f){
+  return {concept:`${v.pp||'불편'}이 사라진 순간의 ${f.category||'제품'} 사용 장면`,
+    prompt:`Clean lifestyle advertising photo for a Korean ${f.category||'consumer'} brand. A ${f.targetKw||'young Korean adult'} in an everyday moment, visibly relieved and comfortable — the frustration of "${v.pp||''}" is gone. Product placed naturally in the scene. Soft natural daylight, bright airy palette, shallow depth of field, editorial photography style. Leave generous empty negative space in the upper third for headline text. No text, no letters, no logos, no watermarks in the image.`};
+}
 /* 여러 VP의 카피를 요청 한 번에 — {vpId: copies[]} 를 돌려준다 */
 async function aiCopies(list,f){
   const T=TONES[f.tone]||TONES['친근'];
@@ -908,12 +962,13 @@ async function aiCopies(list,f){
     list.map(v=>`[VP ${v.id}] 키워드: ${v.kw}\n  VP 문장: ${v.meaning||'-'}\n  진짜 긴장: ${v.tension||'-'}\n  근거(RTB): ${v.rtb||'-'}\n  매칭 USP: ${v.usp} / 매칭 P.P: ${v.pp}`).join('\n');
   const txt=await runAI({title:`컨셉 카피 뽑기 — VP ${list.length}개 × 10개`,system:SYS_COPY,effort:'medium',prompt,alt:{label:'AI 없이 템플릿으로'}});
   const out={};
-  if(txt==null){list.forEach(v=>out[v.id]=ruleCopies(v,f));return out}
+  if(txt==null){list.forEach(v=>out[v.id]={copies:ruleCopies(v,f),visual:ruleVisual(v,f)});return out}
   const j=parseJSON(txt);const got=j.sets||(j.copies?[{id:list[0].id,copies:j.copies}]:[]);
   got.forEach((s,k)=>{const id=+String(s.id).replace(/\D/g,'')||(list[k]||{}).id;if(!list.some(v=>v.id===id))return;
     const cs=(s.copies||[]).filter(c=>c&&c.main).slice(0,10)
       .map((c,i)=>({angle:c.angle||(ANGLES[i]||['컨셉'])[0],main:String(c.main).trim(),sub:String(c.sub||'').trim(),why:c.why||(ANGLES[i]||[,''])[1]}));
-    if(cs.length)out[id]=cs});
+    const vis=s.visual&&s.visual.prompt?{concept:String(s.visual.concept||''),prompt:String(s.visual.prompt)}:ruleVisual(list.find(v=>v.id===id),f);
+    if(cs.length)out[id]={copies:cs,visual:vis}});
   if(!Object.keys(out).length)throw new Error('카피를 읽지 못했어요. 다시 시도해 주세요.');
   return out;
 }
@@ -976,26 +1031,136 @@ function renderBoard(){
   const vs=visibleSets();
   $('#copyOut').innerHTML=vs.map(s=>{const rows=shown(s);return `<div class="bset" data-v="${s.vp.id}">
     <div class="bset-h"><div class="t"><span class="pn">${esc(s.vp.pair)}</span><b>${esc(s.vp.kw)}</b>
-      <div>${esc(s.vp.tech||'')}${s.vp.meaning?' · '+esc(s.vp.meaning):''}</div><div>USP ${esc(s.vp.usp)} × P.P ${esc(s.vp.pp)} · 톤 ${esc(s.tone)}</div></div>
-      <div class="acts"><button data-a="regen">↻ 다시 뽑기</button><button data-a="copy">세트 복사</button><button data-a="del">빼기</button></div></div>
+      <div>${esc(s.vp.tech||'')}${s.vp.meaning?' · '+esc(s.vp.meaning):''}</div><div>USP ${esc(s.vp.usp)} × P.P ${esc(s.vp.pp)} · 톤 ${esc(s.tone)}</div>
+      ${s.visual?`<div class="vis"><b>키 비주얼</b> ${esc(s.visual.concept||'')}</div>`:''}</div>
+      <div class="acts"><button data-a="mock">🖼 배너 시안</button><button data-a="prompt">이미지 프롬프트 복사</button><button data-a="regen">↻ 다시 뽑기</button><button data-a="copy">세트 복사</button><button data-a="del">빼기</button></div></div>
     <div class="copies">${rows.length?rows.map(({c,i})=>`<div class="cp ${c.star?'star':''}" data-i="${i}">
       <div class="meta"><span class="no">${String(i+1).padStart(2,'0')}</span><span class="ang">${esc(c.angle)}</span><span class="len ${lenCls(c.main.length,MAIN_MAX)}">${c.main.length}/${c.sub.length}자</span></div>
       <div class="main" contenteditable="true" data-k="main">${esc(c.main)}</div>
       <div class="subc" contenteditable="true" data-k="sub">${esc(c.sub)}</div>
       <div class="why">${esc(c.why)}</div>
-      <div class="acts"><button data-a="copy">복사</button><button data-a="star" class="st">${c.star?'★ 선택됨':'☆ 후보'}</button></div></div>`).join(''):'<div class="hint">이 VP에는 아직 ★ 후보가 없어요.</div>'}</div></div>`}).join('');
+      <div class="acts"><button data-a="copy">복사</button><button data-a="mock">시안</button><button data-a="star" class="st">${c.star?'★ 선택됨':'☆ 후보'}</button></div></div>`).join(''):'<div class="hint">이 VP에는 아직 ★ 후보가 없어요.</div>'}</div></div>`}).join('');
   const setOf=el=>sets.find(s=>s.vp.id===+el.closest('.bset').dataset.v);
   document.querySelectorAll('.cp [contenteditable]').forEach(el=>el.oninput=()=>{const card=el.closest('.cp');const s=setOf(el);const c=s.copies[+card.dataset.i];c[el.dataset.k]=el.textContent.trim();persistSoon();const L=card.querySelector('.len');L.textContent=c.main.length+'/'+c.sub.length+'자';L.className='len '+lenCls(c.main.length,MAIN_MAX)});
   document.querySelectorAll('.cp .acts button').forEach(b=>b.onclick=()=>{const s=setOf(b);const c=s.copies[+b.closest('.cp').dataset.i];
     if(b.dataset.a==='copy'){navigator.clipboard.writeText(c.main+'\n'+c.sub).then(()=>toast('복사했어요'))}
+    else if(b.dataset.a==='mock')openMock(s,+b.closest('.cp').dataset.i);
     else{c.star=!c.star;renderBoard()}});
   document.querySelectorAll('.bset-h .acts button').forEach(b=>b.onclick=()=>{const s=setOf(b);
-    if(b.dataset.a==='regen')doCopies(b,[s.vp]);
+    if(b.dataset.a==='mock')openMock(s,0);
+    else if(b.dataset.a==='prompt'){const v=s.visual||(s.visual=ruleVisual(s.vp,getForm()));navigator.clipboard.writeText(v.prompt).then(()=>toast('이미지 프롬프트를 복사했어요 — ChatGPT·Gemini 등에 붙여 넣으세요'))}
+    else if(b.dataset.a==='regen')doCopies(b,[s.vp]);
     else if(b.dataset.a==='copy')navigator.clipboard.writeText(setText(s)).then(()=>toast(`'${s.vp.kw}' 세트를 복사했어요`));
     else{if(s.copies.some(c=>c.star)&&!confirm(`'${s.vp.kw}' 세트에 ★ 후보가 있어요. 보드에서 뺄까요?`))return;sets=sets.filter(x=>x!==s);renderBoard();renderVPs()}});
   $('#copyCard').hidden=false;
 }
 const setText=s=>`VP: ${s.vp.kw} ${(s.vp.tags||[]).join(' ')} (톤 ${s.tone})\n`+shown(s).map(({c,i})=>`${i+1}. [${c.angle}] ${c.main} / ${c.sub}`).join('\n');
+
+/* ---------- 배너 시안 (캔버스) — 이미지 생성 AI 없이 카피를 배너 형태로 미리 보고 PNG로 받는다 ---------- */
+let mock={layout:'full',ratio:'1:1',color:'#ff5a1f'};let mkImg=null;let mkSet=null;let mkI=0;
+const RATIOS={'1:1':[1080,1080],'4:5':[1080,1350],'9:16':[1080,1920]};
+function hexRgb(h){const m=String(h).replace('#','').match(/^([0-9a-f]{6})$/i);const n=m?parseInt(m[1],16):0xff5a1f;return [n>>16&255,n>>8&255,n&255]}
+const lum=h=>{const [r,g,b]=hexRgb(h).map(x=>{x/=255;return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4)});return .2126*r+.7152*g+.0722*b};
+const onColor=h=>lum(h)>.45?'#16181d':'#ffffff';
+const shade=(h,k)=>{const [r,g,b]=hexRgb(h);const f=x=>Math.round(k<0?x*(1+k):x+(255-x)*k);return `rgb(${f(r)},${f(g)},${f(b)})`};
+function wrapText(ctx,text,maxW){
+  const out=[];String(text||'').split('\n').forEach(par=>{let line='';
+    par.split(/(\s+)/).forEach(tok=>{if(!tok)return;
+      if(ctx.measureText(line+tok).width<=maxW){line+=tok;return}
+      if(line.trim()){out.push(line.trim());line=''}
+      if(ctx.measureText(tok).width<=maxW){line=tok.trimStart();return}
+      for(const ch of tok){if(ctx.measureText(line+ch).width>maxW&&line){out.push(line);line=''}line+=ch}});
+    if(line.trim())out.push(line.trim())});
+  return out;
+}
+/* 상자 안에 맞을 때까지 글자 크기를 줄여서 쓴다. 쓴 높이를 돌려준다 */
+function fitText(ctx,text,{x,y,w,size,min,maxLines,weight,color,lh=1.25,shadow}){
+  let s=size,lines;
+  for(;s>=min;s-=4){ctx.font=`${weight} ${s}px Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif`;lines=wrapText(ctx,text,w);if(lines.length<=maxLines)break}
+  lines=lines.slice(0,maxLines);ctx.fillStyle=color;ctx.textBaseline='top';
+  if(shadow){ctx.shadowColor='rgba(0,0,0,.35)';ctx.shadowBlur=18}
+  lines.forEach((l,i)=>ctx.fillText(l,x,y+i*s*lh));ctx.shadowBlur=0;ctx.shadowColor='transparent';
+  return lines.length*s*lh;
+}
+function rrect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function cover(ctx,img,x,y,w,h){const s=Math.max(w/img.width,h/img.height);const iw=img.width*s,ih=img.height*s;ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.drawImage(img,x+(w-iw)/2,y+(h-ih)/2,iw,ih);ctx.restore()}
+function pill(ctx,text,x,y,{bg,fg,size=34}){
+  ctx.font=`800 ${size}px Pretendard, "Malgun Gothic", sans-serif`;const w=ctx.measureText(text).width+size*1.1,h=size*1.75;
+  ctx.fillStyle=bg;rrect(ctx,x,y,w,h,h/2);ctx.fill();ctx.fillStyle=fg;ctx.textBaseline='middle';ctx.fillText(text,x+size*.55,y+h/2+1);ctx.textBaseline='top';return h;
+}
+function drawBanner(cv,{copy,vp,brand,img,layout,ratio,color}){
+  const [W,H]=RATIOS[ratio]||RATIOS['1:1'];cv.width=W;cv.height=H;const ctx=cv.getContext('2d');
+  const P=Math.round(W*.074),on=onColor(color),tall=H/W;
+  const SAFE=tall>1.5?Math.round(H*.12):P; // 9:16 스토리는 위·아래 UI 가 가리는 영역을 비운다
+  ctx.clearRect(0,0,W,H);
+  const placeholder=(x,y,w,h,k)=>{const g=ctx.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,shade(color,k));g.addColorStop(1,shade(color,k-.25));ctx.fillStyle=g;ctx.fillRect(x,y,w,h)};
+  const mainSize=Math.round(W*(tall>1.5?.095:.085)),subSize=Math.round(W*.04);
+  if(layout==='top'){
+    const th=Math.round(H*(tall>1.5?.36:.42));ctx.fillStyle=color;ctx.fillRect(0,0,W,th);
+    if(img)cover(ctx,img,0,th,W,H-th);else placeholder(0,th,W,H-th,.35);
+    let y=Math.max(P*.9,SAFE);ctx.globalAlpha=.85;ctx.font=`700 ${Math.round(W*.03)}px Pretendard, sans-serif`;ctx.fillStyle=on;ctx.textBaseline='top';ctx.fillText(brand,P,y);ctx.globalAlpha=1;
+    y+=W*.065;y+=pill(ctx,vp,P,y,{bg:on,fg:color,size:Math.round(W*.03)})+W*.03;
+    y+=fitText(ctx,copy.main,{x:P,y,w:W-P*2,size:mainSize,min:44,maxLines:2,weight:900,color:on})+W*.018;
+    ctx.globalAlpha=.9;fitText(ctx,copy.sub,{x:P,y,w:W-P*2,size:subSize,min:26,maxLines:2,weight:600,color:on});ctx.globalAlpha=1;
+  }else if(layout==='card'){
+    ctx.fillStyle=color;ctx.fillRect(0,0,W,H);
+    let y=SAFE;ctx.globalAlpha=.85;ctx.font=`700 ${Math.round(W*.03)}px Pretendard, sans-serif`;ctx.fillStyle=on;ctx.textBaseline='top';ctx.fillText(brand,P,y);ctx.globalAlpha=1;
+    y+=W*.07;y+=fitText(ctx,copy.main,{x:P,y,w:W-P*2,size:mainSize,min:44,maxLines:2,weight:900,color:on})+W*.015;
+    ctx.globalAlpha=.9;y+=fitText(ctx,copy.sub,{x:P,y,w:W-P*2,size:subSize,min:26,maxLines:2,weight:600,color:on});ctx.globalAlpha=1;
+    const cy=y+W*.05,ch=H-cy-SAFE,cw=W-P*2;ctx.save();rrect(ctx,P,cy,cw,ch,W*.035);ctx.clip();
+    if(img)cover(ctx,img,P,cy,cw,ch);else{ctx.fillStyle=shade(color,.55);ctx.fillRect(P,cy,cw,ch)}ctx.restore();
+    pill(ctx,vp,P+W*.03,cy+W*.03,{bg:'#ffffff',fg:'#16181d',size:Math.round(W*.03)});
+  }else{ // full
+    if(img)cover(ctx,img,0,0,W,H);else placeholder(0,0,W,H,.15);
+    const g=ctx.createLinearGradient(0,H*.35,0,H);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.72)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    ctx.font=`700 ${Math.round(W*.03)}px Pretendard, sans-serif`;ctx.fillStyle='#fff';ctx.textBaseline='top';ctx.shadowColor='rgba(0,0,0,.4)';ctx.shadowBlur=12;ctx.fillText(brand,P,SAFE);ctx.shadowBlur=0;ctx.shadowColor='transparent';
+    // 아래에서 위로 쌓는다
+    ctx.font=`900 ${mainSize}px Pretendard, sans-serif`;
+    const measure=(t,s,wt,max,min)=>{let z=s,l;for(;z>=min;z-=4){ctx.font=`${wt} ${z}px Pretendard, sans-serif`;l=wrapText(ctx,t,W-P*2);if(l.length<=max)break}return Math.min(l.length,max)*z*1.25};
+    const sh=measure(copy.sub,subSize,600,2,26),mh=measure(copy.main,mainSize,900,3,44),ph=W*.03*1.75;
+    let y=H-SAFE-sh-W*.02-mh-W*.035-ph;
+    y+=pill(ctx,vp,P,y,{bg:color,fg:on,size:Math.round(W*.03)})+W*.035;
+    y+=fitText(ctx,copy.main,{x:P,y,w:W-P*2,size:mainSize,min:44,maxLines:3,weight:900,color:'#fff',shadow:true})+W*.02;
+    ctx.globalAlpha=.92;fitText(ctx,copy.sub,{x:P,y,w:W-P*2,size:subSize,min:26,maxLines:2,weight:600,color:'#fff',shadow:true});ctx.globalAlpha=1;
+  }
+}
+const mkArgs=i=>({copy:mkSet.copies[i],vp:mkSet.vp.kw,brand:getForm().brand||'BRAND',img:mkImg,...mock});
+async function mkRender(){
+  if(!mkSet)return;try{await Promise.all([document.fonts.load('900 80px Pretendard'),document.fonts.load('700 30px Pretendard'),document.fonts.load('600 40px Pretendard'),document.fonts.load('800 30px Pretendard')])}catch(e){}
+  drawBanner($('#mkCv'),mkArgs(mkI));
+  const c=mkSet.copies[mkI];$('#mkNo').textContent=`${String(mkI+1).padStart(2,'0')}/${mkSet.copies.length}`;
+  $('#mkCur').textContent=`[${c.angle}] ${c.main} / ${c.sub}`;
+  ['mkLayout','mkRatio'].forEach(id=>document.querySelectorAll(`#${id} button`).forEach(b=>b.classList.toggle('on',b.dataset.v===mock[id==='mkLayout'?'layout':'ratio'])));
+}
+function openMock(set,i=0){
+  mkSet=set;mkI=i;const v=set.visual||ruleVisual(set.vp,getForm());set.visual=v;
+  $('#mkTitle').textContent=`배너 시안 — ${set.vp.kw}`;$('#mkSub').textContent=`카피 ${set.copies.length}개를 배너로 미리 보고 받을 수 있어요. 문구는 보드에서 고치면 바로 반영돼요.`;
+  $('#mkColor').value=mock.color;$('#mkConcept').textContent=v.concept?'— '+v.concept:'';$('#mkPrompt').textContent=v.prompt;
+  $('#mk').hidden=false;mkRender();
+}
+const mkFileName=i=>`${(getForm().brand||'brand').replace(/[\\/:*?"<>|]/g,'')}_${mkSet.vp.kw.replace(/[\\/:*?"<>|\s]/g,'')}_${mock.ratio.replace(':','x')}_${String(i+1).padStart(2,'0')}.png`;
+const cvBlob=cv=>new Promise(r=>cv.toBlob(r,'image/png'));
+const saveBlob=(blob,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
+let _zipLib=null;
+function loadZip(){return _zipLib||(_zipLib=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=()=>res(window.JSZip);s.onerror=()=>{_zipLib=null;rej(new Error('ZIP 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'))};document.head.appendChild(s)}))}
+$('#mkPrev').onclick=()=>{mkI=(mkI-1+mkSet.copies.length)%mkSet.copies.length;mkRender()};
+$('#mkNext').onclick=()=>{mkI=(mkI+1)%mkSet.copies.length;mkRender()};
+$('#mkClose').onclick=()=>{$('#mk').hidden=true};
+document.addEventListener('keydown',e=>{if($('#mk').hidden)return;if(e.key==='Escape')$('#mk').hidden=true;else if(e.key==='ArrowRight')$('#mkNext').click();else if(e.key==='ArrowLeft')$('#mkPrev').click()});
+document.querySelectorAll('#mkLayout button').forEach(b=>b.onclick=()=>{mock.layout=b.dataset.v;persistSoon();mkRender()});
+document.querySelectorAll('#mkRatio button').forEach(b=>b.onclick=()=>{mock.ratio=b.dataset.v;persistSoon();mkRender()});
+$('#mkColor').oninput=e=>{mock.color=e.target.value;persistSoon();mkRender()};
+$('#mkFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const url=URL.createObjectURL(f);const im=new Image();im.onload=()=>{mkImg=im;mkRender()};im.onerror=()=>toast('이 이미지를 열 수 없어요');im.src=url};
+$('#mkNoImg').onclick=()=>{mkImg=null;$('#mkFile').value='';mkRender()};
+$('#mkCopyP').onclick=()=>navigator.clipboard.writeText($('#mkPrompt').textContent).then(()=>toast('이미지 프롬프트를 복사했어요'));
+$('#mkOpenGpt').onclick=()=>{const t=`다음 프롬프트로 광고 배경 이미지를 만들어 주세요 (${mock.ratio} 비율, 이미지 안에 글자 없이):\n\n${$('#mkPrompt').textContent}`;
+  navigator.clipboard.writeText(t).catch(()=>{});const q=encodeURIComponent(t);window.open('https://chatgpt.com/'+(q.length<6000?'?q='+q:''),'_blank','noopener');toast('프롬프트를 복사했어요 — 만든 이미지를 받아 여기 [이미지]에 올려 주세요')};
+$('#mkPng').onclick=async()=>{const b=await cvBlob($('#mkCv'));if(b)saveBlob(b,mkFileName(mkI))};
+$('#mkZip').onclick=e=>busy(e.currentTarget,'만드는 중',async()=>{
+  try{const JSZip=await loadZip();const zip=new JSZip();const cv=document.createElement('canvas');
+    for(let i=0;i<mkSet.copies.length;i++){drawBanner(cv,mkArgs(i));zip.file(mkFileName(i),await cvBlob(cv))}
+    saveBlob(await zip.generateAsync({type:'blob'}),mkFileName(0).replace(/_01\.png$/,'_시안.zip'));toast(`시안 ${mkSet.copies.length}장을 받았어요`)}
+  catch(x){toast(x.message||'ZIP을 만들지 못했어요')}});
 
 /* ---------- actions ---------- */
 function validate(f,errEl){
@@ -1051,7 +1216,7 @@ async function doCopies(btn,list){
   if(old.length&&!confirm(`${old.map(s=>`'${s.vp.kw}'`).join(', ')} 세트에 ★ 후보가 있어요. 새로 뽑으면 바뀌어요. 계속할까요?`))return;
   await busy(btn,'카피 뽑는 중',async()=>{
     try{const out=await aiCopies(list,f);let n=0;
-      list.forEach(v=>{if(!out[v.id])return;n++;const s={vp:v,tone:f.tone,copies:out[v.id]};const i=sets.findIndex(x=>x.vp===v);i<0?sets.push(s):sets[i]=s});
+      list.forEach(v=>{if(!out[v.id])return;n++;const s={vp:v,tone:f.tone,copies:out[v.id].copies,visual:out[v.id].visual};const i=sets.findIndex(x=>x.vp===v);i<0?sets.push(s):sets[i]=s});
       boardTab=list.length===1?list[0].id:'all';renderBoard();renderVPs();
       if(n<list.length)toast(`${list.length}개 중 ${n}개 VP의 카피만 받았어요 — 빠진 VP는 다시 뽑아 주세요`);
       $('#copyCard').scrollIntoView({behavior:'smooth'})}
