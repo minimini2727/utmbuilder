@@ -389,6 +389,35 @@ details.more>summary{cursor:pointer;font-size:13px;color:var(--sub);font-weight:
 .cp .acts .st{font-size:15px;padding:0 6px}
 .cp.star .st{color:var(--accent);border:0}
 .ho-step>b{background:var(--chip);color:var(--sub)}
+.promo{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.promo-h{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.promo-h .ph{font-size:13.5px;font-weight:700}
+.promo-sel{display:flex;flex-wrap:wrap;gap:6px}
+.promo-sel button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:99px;padding:6px 12px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;text-align:left}
+.promo-sel button.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+#promoList{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.pitem{border:1px solid var(--line);border-radius:12px;padding:0 12px}
+.pitem>summary{display:flex;align-items:center;gap:8px;cursor:pointer;padding:9px 0;font-size:13px;font-weight:600;list-style:none}
+.pitem>summary::-webkit-details-marker{display:none}
+.pitem>summary::before{content:'▸';color:var(--sub);font-size:11px}
+.pitem[open]>summary::before{content:'▾'}
+.pitem .pn2{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pitem .x{width:28px;height:28px;flex:0 0 auto}
+.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;padding:2px 0 12px}
+.pgrid input{min-width:0;width:100%}
+.promo-sel button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+@media (max-width:420px){.pgrid{grid-template-columns:1fr}}
+@media (max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+main>section{min-width:0}
+.pgrid label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--sub);font-weight:600;min-width:0}
+.pgrid label.wide{grid-column:1/-1}
+.pgrid input,.pgrid textarea{font-size:13px}
+.pgrid textarea{min-height:54px}
+.promo-acts{display:flex;gap:6px}
+.promo-acts .add{margin-top:8px}
+#promoPasteBox{margin-top:8px}
+#promoPaste{min-height:90px;font-size:12.5px}
+.pbadge{display:inline-block;font-size:12px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:99px;padding:4px 11px;margin-bottom:12px}
 </style>
 </head>
 <body>
@@ -469,6 +498,20 @@ details.more>summary{cursor:pointer;font-size:13px;color:var(--sub);font-weight:
       <label class="f">필수 표기 / 금지 표현</label>
       <input type="text" id="rules" placeholder="'최고·1위' 등 최상급 표현 금지">
     </details>
+
+    <div class="promo">
+      <div class="promo-h"><span class="ph">프로모션 · 기획전</span><span class="lab-note">고르면 VP·카피가 이 기획전 기준으로 나와요</span></div>
+      <div class="promo-sel" id="promoSel" role="radiogroup" aria-label="이번에 만들 기획전"></div>
+      <div id="promoList"></div>
+      <div class="promo-acts">
+        <button class="add" id="promoAdd" type="button">+ 프로모션 추가</button>
+        <button class="add" id="promoPasteBtn" type="button">시트에서 붙여넣기</button>
+      </div>
+      <div id="promoPasteBox" hidden>
+        <textarea id="promoPaste" spellcheck="false" placeholder="프로모션 스케줄 시트에서 행을 복사해 붙여 넣으세요&#10;(시작일 · 종료일 · 프로모션명 · 핵심 혜택/운영 내용 · 주요 제품 및 카테고리 · 콘텐츠 제작 분류 순서)"></textarea>
+        <div class="row" style="margin-top:6px"><button class="btn sm" id="promoPasteGo" type="button">불러오기</button><button class="btn ghost sm" id="promoPasteCancel" type="button">닫기</button></div>
+      </div>
+    </div>
   </div>
 
   <div class="card">
@@ -685,7 +728,54 @@ function saveDraft(){markDirty()}
 
 function getForm(){
   return {brand:$('#brand').value.trim(),urls:$('#urls').value.trim(),category:$('#category').value.trim(),tone:tone,about:$('#about').value.trim(),rules:$('#rules').value.trim(),
-    usps:usps(),demo:{g:demo.g,ages:[...demo.ages]},targetKw:demoKw(),target:$('#target').value.trim(),pps:pps()};
+    usps:usps(),demo:{g:demo.g,ages:[...demo.ages]},targetKw:demoKw(),target:$('#target').value.trim(),pps:pps(),
+    promos:promos.map(({_open,...p})=>p),promoSel};
+}
+/* ---------- 프로모션 · 기획전 ---------- */
+let promos=[];let promoSel=-1; // -1 = 상시(프로모션 없음)
+const PROMO_F=[['start','시작일','date'],['end','종료일','date'],['name','프로모션명','text','네이버 홀리데이+세일'],['benefit','핵심 혜택 · 운영 내용','area','최대 65% 할인 / 기획전 페이지로 유입 집중'],['products','주요 제품 · 카테고리','text','캐리어 모음전 / 메탈릭'],['content','콘텐츠 제작 분류','text','GFA 소재 4개 / 메타 이미지 3개'],['link','행사장 링크','text','https://…']];
+const promoLabel=p=>`${p.name||'이름 없는 프로모션'}${p.start||p.end?` · ${(p.start||'').slice(5).replace('-','/')}~${(p.end||'').slice(5).replace('-','/')}`:''}`;
+function renderPromos(){
+  if(promoSel>=promos.length)promoSel=-1;
+  $('#promoSel').innerHTML=`<button type="button" role="radio" data-i="-1" class="${promoSel<0?'on':''}" aria-checked="${promoSel<0}">상시 (프로모션 없음)</button>`+
+    promos.map((p,i)=>`<button type="button" role="radio" data-i="${i}" class="${promoSel===i?'on':''}" aria-checked="${promoSel===i}">${esc(promoLabel(p))}</button>`).join('');
+  document.querySelectorAll('#promoSel button').forEach(b=>b.onclick=()=>{promoSel=+b.dataset.i;renderPromos();markDirty()});
+  $('#promoList').innerHTML=promos.map((p,i)=>`<details class="pitem" data-i="${i}" ${p._open?'open':''}><summary><span class="pn2">${esc(promoLabel(p))}</span><button type="button" class="x" data-del="${i}" aria-label="프로모션 삭제">×</button></summary>
+    <div class="pgrid">${PROMO_F.map(([k,l,t,ph])=>`<label class="${t==='area'||k==='link'||k==='name'?'wide':''}"><span>${l}</span>${t==='area'?`<textarea data-k="${k}" rows="2" placeholder="${esc(ph||'')}">${esc(p[k]||'')}</textarea>`:`<input type="${t==='date'?'date':'text'}" data-k="${k}" value="${esc(p[k]||'')}" placeholder="${esc(ph||'')}">`}</label>`).join('')}</div></details>`).join('');
+  document.querySelectorAll('#promoList .pitem').forEach(d=>{const p=promos[+d.dataset.i];
+    d.ontoggle=()=>{p._open=d.open};
+    d.querySelectorAll('[data-k]').forEach(el=>el.oninput=()=>{p[el.dataset.k]=el.value.trim();d.querySelector('.pn2').textContent=promoLabel(p);
+      const s=document.querySelector(`#promoSel button[data-i="${d.dataset.i}"]`);if(s)s.textContent=promoLabel(p);markDirty()})});
+  document.querySelectorAll('#promoList [data-del]').forEach(b=>b.onclick=e=>{e.preventDefault();const i=+b.dataset.del;
+    if(!confirm(`'${promoLabel(promos[i])}' 프로모션을 지울까요?`))return;promos.splice(i,1);if(promoSel===i)promoSel=-1;else if(promoSel>i)promoSel--;renderPromos();markDirty()});
+}
+/* 구글 시트에서 복사한 행(탭 구분, 여러 줄 셀은 따옴표) → 프로모션 */
+function parseSheet(text){
+  const rows=[];let row=[],cell='',q=false;const s=String(text).replace(/\r\n?/g,'\n');
+  for(let i=0;i<s.length;i++){const ch=s[i];
+    if(q){if(ch==='"'){if(s[i+1]==='"'){cell+='"';i++}else q=false}else cell+=ch;continue}
+    if(ch==='"'&&cell==='')q=true;else if(ch==='\t'){row.push(cell);cell=''}else if(ch==='\n'){row.push(cell);rows.push(row);row=[];cell=''}else cell+=ch}
+  row.push(cell);rows.push(row);
+  const date=v=>{const m=String(v).match(/(\d{4})[-./년\s]+(\d{1,2})[-./월\s]+(\d{1,2})/);return m?`${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`:''};
+  return rows.map(r=>r.map(c=>c.trim())).filter(r=>r.some(Boolean)&&!/시작일|프로모션명/.test(r.join(' ')))
+    .map(r=>{const all=r.join(' ');const url=(all.match(/https?:\/\/[^\s)]+/)||[''])[0];
+      const clean=v=>String(v||'').replace(/\(?\s*행사장\s*링크\s*:?\s*https?:\/\/[^\s)]+\s*\)?/g,'').replace(/https?:\/\/[^\s)]+/g,'').replace(/\s*\n\s*/g,' / ').replace(/\s{2,}/g,' ').replace(/^[\s\/·,]+|[\s\/·,]+$/g,'').trim();
+      return {start:date(r[0]),end:date(r[1]),name:clean(r[2]),benefit:clean(r[3]),products:clean(r[4]),content:clean(r[5]),link:url}})
+    .filter(p=>p.name||p.benefit);
+}
+$('#promoAdd').onclick=()=>{promos.push({_open:true});promoSel=promos.length-1;renderPromos();markDirty()};
+$('#promoPasteBtn').onclick=()=>{$('#promoPasteBox').hidden=false;$('#promoPaste').focus()};
+$('#promoPasteCancel').onclick=()=>{$('#promoPasteBox').hidden=true;$('#promoPaste').value=''};
+$('#promoPasteGo').onclick=()=>{const list=parseSheet($('#promoPaste').value);
+  if(!list.length)return toast('읽을 수 있는 행이 없어요 — 시트에서 행 전체를 복사해 주세요');
+  promos.push(...list);if(promoSel<0)promoSel=promos.length-list.length;renderPromos();markDirty();
+  $('#promoPasteBox').hidden=true;$('#promoPaste').value='';toast(`프로모션 ${list.length}개를 불러왔어요`)};
+/* AI 요청에 넣을 기획전 설명 (상시면 빈 문자열) */
+function promoOf(f){const ps=f.promos||[];return f.promoSel>=0?ps[f.promoSel]||null:null}
+function promoText(f){
+  const p=promoOf(f);if(!p)return '';
+  const days=p.start&&p.end?Math.round((new Date(p.end)-new Date(p.start))/864e5)+1:0;
+  return `\n\n[이번 소재의 기획전 — 이 기획전에 집행할 광고]\n- 프로모션명: ${p.name||'-'}\n- 기간: ${p.start||'?'} ~ ${p.end||'?'}${days?` (${days}일)`:''}\n- 핵심 혜택·운영 내용: ${p.benefit||'-'}\n- 주요 제품·카테고리: ${p.products||'-'}\n- 콘텐츠 제작 분류: ${p.content||'-'}${p.link?`\n- 행사장 링크: ${p.link} (열어 볼 수 있으면 혜택·대상 제품을 확인)`:''}`;
 }
 const norm=a=>(a||[]).map(x=>typeof x==='string'?{t:x,k:''}:x);
 function setForm(f){
@@ -694,6 +784,8 @@ function setForm(f){
   $('#target').value=f.target||'';
   $('#uspList').innerHTML='';const u=norm(f.usps);(u.length?u:[{t:'',k:''}]).forEach(v=>addItem('usp',v.t,v.k,undefined,v.src));
   $('#ppList').innerHTML='';const p=norm(f.pps);(p.length?p:[{t:'',k:''}]).forEach((v,i)=>addItem('pp',v.t,v.k,v.u!=null?v.u:i,v.src));
+  promos=(f.promos||[]).map(x=>{const {_open,...r}=x;return r});promoSel=Number.isInteger(f.promoSel)?f.promoSel:-1;renderPromos();
+  $('#promoPasteBox').hidden=true;
   renumber();
 }
 
@@ -724,14 +816,14 @@ function loadBrand(n){
 function outState(){
   if(!vps.length&&!sets.length)return null;
   const hist={};Object.entries(pairHist).forEach(([k,s])=>hist[k]=[...s]);
-  return {vps,picked:[...picked],sets:sets.map(s=>({vp:s.vp,tone:s.tone,copies:s.copies,visual:s.visual})),mock,vpSeq,pairHist:hist,pairRound,pairSeed,savedAt:new Date().toISOString()};
+  return {vps,picked:[...picked],sets:sets.map(s=>({vp:s.vp,tone:s.tone,promo:s.promo,copies:s.copies,visual:s.visual})),mock,vpSeq,pairHist:hist,pairRound,pairSeed,savedAt:new Date().toISOString()};
 }
 function restoreOut(o){
   if(!o||(!(o.vps||[]).length&&!(o.sets||[]).length))return;
   vps=o.vps||[];vpSeq=Math.max(o.vpSeq||0,...vps.map(v=>v.id||0),...(o.sets||[]).map(s=>(s.vp||{}).id||0));
   picked=new Set(o.picked||[]);pairRound=o.pairRound||{};pairSeed=o.pairSeed||{};
   pairHist={};Object.entries(o.pairHist||{}).forEach(([k,a])=>pairHist[k]=new Set(a));
-  sets=(o.sets||[]).filter(s=>s&&s.vp&&(s.copies||[]).length).map(s=>({vp:vps.find(v=>v.id===s.vp.id)||s.vp,tone:s.tone||'친근',copies:s.copies,visual:s.visual}));
+  sets=(o.sets||[]).filter(s=>s&&s.vp&&(s.copies||[]).length).map(s=>({vp:vps.find(v=>v.id===s.vp.id)||s.vp,tone:s.tone||'친근',promo:s.promo||'',copies:s.copies,visual:s.visual}));
   if(o.mock)mock={...mock,...o.mock};
   if(vps.length){renderVPs();syncRegen()}
   renderBoard();
@@ -788,6 +880,7 @@ function renderMgr(){
       <div class="row2"><b>USP ${us.length}</b><div class="chs">${us.map((u,i)=>`<span><i>${i+1}</i>${esc(u.k||u.t)}</span>`).join('')||'<span>-</span>'}</div></div>
       <div class="row2"><b>타겟</b><div class="chs"><span>${esc(demoOf(f))}</span>${f.target?`<span>${esc(f.target)}</span>`:''}</div></div>
       <div class="row2"><b>Pain Point ${ps.length}</b><div class="chs">${ps.map((p,i)=>`<span><i>${(p.u!=null?p.u:i)+1}-${i+1}</i>${esc(p.k||p.t)}</span>`).join('')||'<span>-</span>'}</div></div>
+      ${(f.promos||[]).length?`<div class="row2"><b>프로모션 ${f.promos.length}</b><div class="chs">${f.promos.slice(0,4).map(p=>`<span>${esc(p.name||'-')}</span>`).join('')}</div></div>`:''}
       ${f.out&&((f.out.vps||[]).length||(f.out.sets||[]).length)?`<div class="row2"><b>도출 결과</b><div class="chs"><span>VP ${(f.out.vps||[]).length}</span><span>카피 세트 ${(f.out.sets||[]).length}</span>${(f.out.sets||[]).slice(0,4).map(s=>`<span>${esc(s.vp.kw)}</span>`).join('')}</div></div>`:''}
       <div class="acts"><button class="btn sm" data-a="edit">수정하기</button><button class="btn ghost sm" data-a="dup">복제</button><button class="btn ghost sm del" data-a="del">삭제</button></div>
     </div>`}).join('');
@@ -947,7 +1040,7 @@ async function researchPPs(btn){
   await busy(btn,'조사 중',async()=>{
     try{st.hidden=false;st.textContent='소비자 리뷰·커뮤니티를 찾고 있어요… (1~3분)';
       const txt=await runAI({title:'소비자 조사로 Pain Point 찾기',system:SYS_PP,effort:'high',tools:[WEB_SEARCH(12),WEB_FETCH(6)],onStep:s=>st.textContent=s,
-        prompt:`브랜드: ${f.brand}\n카테고리: ${f.category||'(미입력)'}\n브랜드 소개: ${f.about||'(미입력)'}\n타겟: ${f.targetKw||'(미선택)'} ${f.target||''}\n참고 URL: ${f.urls||'(없음)'}\nUSP 목록:\n${us.map((u,i)=>`${i+1}. ${u.k} — ${u.t}`).join('\n')}\n\n이 타겟이 이 카테고리 제품·서비스를 쓰면서 겪는 Pain Point를 조사해 주세요.`});
+        prompt:`브랜드: ${f.brand}\n카테고리: ${f.category||'(미입력)'}\n브랜드 소개: ${f.about||'(미입력)'}\n타겟: ${f.targetKw||'(미선택)'} ${f.target||''}\n참고 URL: ${f.urls||'(없음)'}\nUSP 목록:\n${us.map((u,i)=>`${i+1}. ${u.k} — ${u.t}`).join('\n')}${promoText(f)}\n\n이 타겟이 이 카테고리 제품·서비스를 쓰면서 겪는 Pain Point를 조사해 주세요.${promoOf(f)?' 기획전이 있으니 그 시즌·대상 제품을 사는 상황(예: 연말 여행 준비, 선물 고르기)의 불편을 우선해 주세요.':''}`});
       const j=parseJSON(txt);const list=(j.pps||[]).filter(p=>p&&(p.k||p.t));
       if(!list.length)throw new Error('조사 결과에서 Pain Point를 찾지 못했어요. 카테고리·타겟을 채우고 다시 시도해 주세요.');
       $('#ppList').innerHTML='';
@@ -980,18 +1073,23 @@ VP = 타겟의 Pain Point 뒤에 숨은 진짜 긴장을, 이 브랜드만의 �
    - 금지: USP·P.P의 단어를 그대로 이어 붙이기(예: 'USP단어+케어'), 유아적 의성어·의태어·말장난(뽀송뽀송, 꿀잼, 쏙쏙), 뜬구름 추상어(힐링, 행복, 프리미엄, 시그니처, 솔루션, 플러스, 데일리OO 단독), 근거 없는 수치·최상급(최고, 1위, 100%), 이미 유명한 타사 상표 그대로.
    - 참고로 좋은 VP의 공통점: '로켓배송'은 빠름을 서비스 단위로 제도화했고, '샛별배송'은 도착 시점이라는 기준을 이름에 넣었다. 둘 다 고객이 얻는 결과가 즉시 보이고 운영 약속으로 증명된다. 이들을 흉내 내지 말고 이 원리를 쓴다.
 6. 자기 검증: 각 후보를 1~5점으로 채점한다 — 명료성(즉시 이해), 차별성(경쟁사가 같은 말을 못 하는가), 근거성(USP로 증명되는가), 확장성(카피·상세페이지·서비스명으로 확장). 합계 16점 미만이거나 금지 규칙에 걸리면 버리고 새로 만든다. 최종 3안만 낸다.
+7. 기획전이 주어지면 (요청에 [이번 소재의 기획전]이 있으면): 이 VP는 그 기획전 광고에 쓰이는 '기획전 VP'다.
+   - 기획전 대상 제품·시즌 맥락(연말 여행·선물·새해 준비 등)과 연결된 긴장을 우선한다. 대상 제품과 무관한 USP 쌍이면 그 제품에 맞게 해석한다.
+   - 할인율·적립·사은품은 VP 이름이 아니라 근거(RTB)와 긴박감으로 쓴다. '최대 65% 할인', '홀리데이 세일'처럼 혜택·행사명을 그대로 VP로 내지 않는다.
+   - 기획전 기간에 이 브랜드만 할 수 있는 약속으로 만든다 (예: 시즌 상황 × USP 근거 × 혜택 조건). statement 에 기간·혜택 맥락을 자연스럽게 넣는다.
+   - 혜택 수치·기간은 주어진 그대로만 쓴다. 없는 혜택을 만들지 않는다.
 
 출력: 설명 없이 아래 JSON 하나만 \`\`\`json 블록으로.
 {"pairs":[{"pair":"1-1","tension":"긴장 한 문장","cliches":["상투어"],"concepts":[{"kw":"VP 키워드","angle":"전략 각도 이름","statement":"[타겟]이 겪는 [긴장]을 [근거]로 끝내 [결과]를 약속한다 형태의 VP 문장 1개","rtb":"증명 근거(USP 사실)","why":"왜 전략적인지 1문장 — 차별 포인트 중심","scores":{"clarity":5,"distinct":4,"proof":5,"extend":4}}]}]}`;
 async function aiVPs(f,list){
-  const prompt=`브랜드: ${f.brand}\n카테고리: ${f.category||'-'}\n브랜드 소개: ${f.about||'-'}\n필수 표기/금지 표현: ${f.rules||'-'}\n타겟: ${f.targetKw} ${f.target||''}\n\n전체 USP:\n${f.usps.filter(u=>u.k||u.t).map((u,i)=>`${i+1}. ${u.k} — ${u.t}`).join('\n')}\n\nVP를 만들 매칭 쌍:\n`+
+  const prompt=`브랜드: ${f.brand}\n카테고리: ${f.category||'-'}\n브랜드 소개: ${f.about||'-'}\n필수 표기/금지 표현: ${f.rules||'-'}\n타겟: ${f.targetKw} ${f.target||''}\n\n전체 USP:\n${f.usps.filter(u=>u.k||u.t).map((u,i)=>`${i+1}. ${u.k} — ${u.t}`).join('\n')}${promoText(f)}\n\nVP를 만들 매칭 쌍:\n`+
     list.map(x=>{const p=f.pps.find(q=>q.no===x.no)||{};const avoid=[...(pairHist[x.pair]||[])];
       return `[${x.pair}] USP: ${x.u.k} — ${x.u.t||''}\n      P.P: ${x.p.k} — ${x.p.t||''}${p.src?`\n      소비자 근거: ${p.src}`:''}${avoid.length?`\n      이미 제안한 이름(겹치지 말 것, 비슷한 변형도 금지): ${avoid.join(', ')}`:''}`}).join('\n');
   const j=parseJSON(await runAI({title:'전략적 VP 만들기',system:SYS_VP,effort:'high',tools:undefined,prompt}));
   const res=[];
   (j.pairs||[]).forEach(g=>{const x=list.find(y=>y.pair===String(g.pair));if(!x)return;
     (g.concepts||[]).slice(0,3).forEach(c=>{if(!c||!c.kw)return;const sc=c.scores||{};
-      res.push({id:++vpSeq,pair:x.pair,kw:String(c.kw).trim(),tech:c.angle||'컨셉',meaning:c.statement||'',rtb:c.rtb||'',why:c.why||'',tension:g.tension||'',cliches:g.cliches||[],
+      res.push({id:++vpSeq,promo:(promoOf(f)||{}).name||"",pair:x.pair,kw:String(c.kw).trim(),tech:c.angle||'컨셉',meaning:c.statement||'',rtb:c.rtb||'',why:c.why||'',tension:g.tension||'',cliches:g.cliches||[],
         score:['clarity','distinct','proof','extend'].reduce((s,k)=>s+(+sc[k]||0),0),usp:x.u.k,pp:x.p.k,tags:[tag(c.kw)]})})});
   if(!res.length)throw new Error('VP를 만들지 못했어요. 다시 시도해 주세요.');
   return res;
@@ -1040,6 +1138,8 @@ const SYS_COPY=`당신은 퍼포먼스 광고(메타·구글·네이버 배너) 
 - 근거(USP·RTB)에 없는 수치·효능을 만들지 않는다. 최상급(최고·1위·100%)과 브랜드 금지 표현은 쓰지 않는다.
 - 주어진 톤을 지킨다. 서로 다른 카피끼리 같은 문장 구조를 반복하지 않는다.
 - why 는 이 카피가 노리는 반응을 한 문장으로.
+- 기획전이 주어지면: 혜택(할인율·적립·사은품 등)과 기간을 주어진 수치·표현 그대로 VP마다 10개 중 4개 이상에 넣는다(특히 손실회피·이유 제시·해결 제시 각도). '~12/31', '연말 한정'처럼 기간으로 긴박감을 준다. 대상 제품·카테고리 이름을 살린다. 콘텐츠 제작 분류(예: GFA·메타 이미지·검색광고)를 참고해 그 채널에 맞는 길이·말투로 쓴다. 없는 혜택·조건은 만들지 않는다.
+- 기획전이 주어지면 키 비주얼도 그 시즌·대상 제품 장면으로 제안한다.
 - VP마다 배너 배경으로 쓸 키 비주얼 1개를 제안한다. concept 는 한국어 한 줄(어떤 장면으로 긴장·해결을 보여 주는지). prompt 는 이미지 생성 AI(ChatGPT·Gemini 등)에 바로 넣을 영어 프롬프트 — 장면·피사체·구도·조명·색감·사진 스타일을 구체적으로 쓰고, 카피를 얹을 빈 공간(negative space) 위치를 적고, 이미지 안에 글자·로고·워터마크를 넣지 말라고 쓴다. 실존 인물·타사 상표·의약 효능 연출은 피한다.
 출력: 설명 없이 아래 JSON 하나만 \`\`\`json 블록으로.
 {"sets":[{"id":"VP 번호","visual":{"concept":"키 비주얼 한 줄","prompt":"English image prompt"},"copies":[{"angle":"소구 각도","main":"메인","sub":"서브","why":"의도"}]}]}`;
@@ -1051,7 +1151,7 @@ function ruleVisual(v,f){
 /* 여러 VP의 카피를 요청 한 번에 — {vpId: copies[]} 를 돌려준다 */
 async function aiCopies(list,f){
   const T=TONES[f.tone]||TONES['친근'];
-  const prompt=`브랜드: ${f.brand}\n카테고리: ${f.category||'-'}\n브랜드 소개: ${f.about||'-'}\n필수 표기/금지 표현: ${f.rules||'-'}\n타겟: ${f.targetKw} ${f.target||''}\n톤: ${f.tone} — ${T.ai}\n\n소구 각도 10개(순서대로):\n${ANGLES.map(([a,w],i)=>`${i+1}. ${a} — ${w}`).join('\n')}\n\n카피를 쓸 VP ${list.length}개:\n`+
+  const prompt=`브랜드: ${f.brand}\n카테고리: ${f.category||'-'}\n브랜드 소개: ${f.about||'-'}\n필수 표기/금지 표현: ${f.rules||'-'}\n타겟: ${f.targetKw} ${f.target||''}\n톤: ${f.tone} — ${T.ai}${promoText(f)}\n\n소구 각도 10개(순서대로):\n${ANGLES.map(([a,w],i)=>`${i+1}. ${a} — ${w}`).join('\n')}\n\n카피를 쓸 VP ${list.length}개:\n`+
     list.map(v=>`[VP ${v.id}] 키워드: ${v.kw}\n  VP 문장: ${v.meaning||'-'}\n  진짜 긴장: ${v.tension||'-'}\n  근거(RTB): ${v.rtb||'-'}\n  매칭 USP: ${v.usp} / 매칭 P.P: ${v.pp}`).join('\n');
   const txt=await runAI({title:`컨셉 카피 뽑기 — VP ${list.length}개 × 10개`,system:SYS_COPY,effort:'medium',prompt,alt:{label:'AI 없이 템플릿으로'}});
   const out={};
@@ -1067,14 +1167,19 @@ async function aiCopies(list,f){
 }
 function ruleCopies(v,f){
   const x={pp:v.pp,usp:v.usp,kw:v.kw,b:f.brand,tk:f.targetKw,cat:f.category};const T=TONES[f.tone]||TONES['친근'];
-  return ANGLES.map(([ang,why],i)=>{const [m,s]=T.t[i](x);return {angle:ang,main:m,sub:s,why}});
+  const cs=ANGLES.map(([ang,why],i)=>{const [m,s]=T.t[i](x);return {angle:ang,main:m,sub:s,why}});
+  const p=promoOf(f); // 기획전이면 손실회피·이유 제시 카피의 서브에 혜택·기간을 넣는다
+  if(p&&(p.benefit||p.end)){const ben=String(p.benefit||'').split(/[\/·,]/)[0].trim().slice(0,14);const until=p.end?`~${+p.end.slice(5,7)}/${+p.end.slice(8,10)}`:'';
+    [5,7].forEach(i=>{cs[i].sub=[ben,until].filter(Boolean).join(' · ')})}
+  return cs;
 }
 
 /* ---------- render ---------- */
 function resetOut(){vps=[];picked=new Set();sets=[];boardTab='all';$('#vpOut').innerHTML='<div class="empty">브랜드·USP·Pain Point를 채우고 <b>VP 만들기</b>를 누르면 여기에 나와요.</div>';$('#vpBar').hidden=true;$('#toneBox').hidden=true;$('#regenTop').hidden=true;pairSeed={};pairHist={};pairRound={};$('#copyCard').hidden=true}
 function renderVPs(){
   const groups=[];vps.forEach((v,i)=>{let g=groups.find(x=>x.pair===v.pair);if(!g){g={pair:v.pair,usp:v.usp,pp:v.pp,tension:v.tension,cliches:v.cliches,items:[]};groups.push(g)}g.items.push(i)});
-  $('#vpOut').innerHTML=`<div class="vpsel"><span id="pickCnt"></span><span class="sp"></span><button data-s="best">짝마다 최고점</button><button data-s="all">전체</button><button data-s="none">해제</button></div>`+
+  const usedPromo=[...new Set(vps.map(v=>v.promo).filter(Boolean))].join(', ');
+  $('#vpOut').innerHTML=(usedPromo?`<div class="pbadge">기획전 기준 · ${esc(usedPromo)}</div>`:'')+`<div class="vpsel"><span id="pickCnt"></span><span class="sp"></span><button data-s="best">짝마다 최고점</button><button data-s="all">전체</button><button data-s="none">해제</button></div>`+
     groups.map(g=>`<div class="vpgrp"><div class="vpgh"><span class="pn">${esc(g.pair)}</span><span class="pair">${esc(g.usp)} <i>×</i> ${esc(g.pp)}</span><button class="rg tlink" data-pair="${esc(g.pair)}" ${(pairRound[g.pair]||1)>MAX_REFRESH?'disabled':''}>다시 제안 ${(pairRound[g.pair]||1)-1}/${MAX_REFRESH}</button>`+
     (g.tension?`<div class="tension">${esc(g.tension)}</div>`:'')+`</div><div class="vpcards">`+
     g.items.map(i=>{const v=vps[i];const has=sets.some(s=>s.vp===v);return `<div class="vp ${picked.has(v.id)?'on':''}" data-i="${i}" title="눌러서 고르기"><span class="radio"></span>
@@ -1122,7 +1227,7 @@ function renderBoard(){
   const vs=visibleSets();
   $('#copyOut').innerHTML=vs.map(s=>{const rows=shown(s);return `<div class="bset" data-v="${s.vp.id}">
     <div class="bset-h"><div class="t"><b>${esc(s.vp.kw)}</b>
-      <div>${s.vp.meaning?esc(s.vp.meaning):''}</div><div class="m">${esc(s.vp.pair)} · ${esc(s.vp.tech||'')} · 톤 ${esc(s.tone)}${s.visual&&s.visual.concept?` · 키 비주얼: ${esc(s.visual.concept)}`:''}</div></div>
+      <div>${s.vp.meaning?esc(s.vp.meaning):''}</div><div class="m">${s.promo?`기획전 ${esc(s.promo)} · `:''}${esc(s.vp.pair)} · ${esc(s.vp.tech||'')} · 톤 ${esc(s.tone)}${s.visual&&s.visual.concept?` · 키 비주얼: ${esc(s.visual.concept)}`:''}</div></div>
       <div class="acts"><button data-a="mock" class="pri">배너 시안</button><button data-a="prompt">이미지 프롬프트</button><button data-a="regen">다시 뽑기</button><button data-a="copy">복사</button><button data-a="del">빼기</button></div></div>
     <div class="copies">${rows.length?rows.map(({c,i})=>`<div class="cp ${c.star?'star':''}" data-i="${i}" title="${esc(c.why||'')}">
       <div class="meta"><span class="no">${String(i+1).padStart(2,'0')}</span><span class="ang">${esc(c.angle)}</span><span class="len ${lenCls(c.main.length,MAIN_MAX)}">${c.main.length}/${c.sub.length}자</span></div>
@@ -1305,7 +1410,7 @@ async function doCopies(btn,list){
   if(old.length&&!confirm(`${old.map(s=>`'${s.vp.kw}'`).join(', ')} 세트에 ★ 후보가 있어요. 새로 뽑으면 바뀌어요. 계속할까요?`))return;
   await busy(btn,'카피 뽑는 중',async()=>{
     try{const out=await aiCopies(list,f);let n=0;
-      list.forEach(v=>{if(!out[v.id])return;n++;const s={vp:v,tone:f.tone,copies:out[v.id].copies,visual:out[v.id].visual};const i=sets.findIndex(x=>x.vp===v);i<0?sets.push(s):sets[i]=s});
+      list.forEach(v=>{if(!out[v.id])return;n++;const s={vp:v,tone:f.tone,promo:(promoOf(f)||{}).name||"",copies:out[v.id].copies,visual:out[v.id].visual};const i=sets.findIndex(x=>x.vp===v);i<0?sets.push(s):sets[i]=s});
       boardTab=list.length===1?list[0].id:'all';renderBoard();renderVPs();
       if(n<list.length)toast(`${list.length}개 중 ${n}개 VP의 카피만 받았어요 — 빠진 VP는 다시 뽑아 주세요`);
       $('#copyCard').scrollIntoView({behavior:'smooth'})}
