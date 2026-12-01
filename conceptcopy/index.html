@@ -324,6 +324,16 @@ label.f{font-weight:600;font-size:12.5px}
 .promo-h .ph em{font-style:normal;color:var(--accent)}
 #brandMore{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
 #brandMore>summary{margin-top:0}
+#hints{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+#hints>summary{margin-top:0}
+#ppList .match,#ppList .pno{display:none}
+.vphead{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.vphead .pbadge{margin:0}
+.tbadge{display:inline-block;font-size:12px;font-weight:600;color:var(--ink);background:var(--chip);border-radius:99px;padding:4px 11px}
+.vpgh .tension[contenteditable]{outline:none;border-radius:6px;padding:2px 4px;margin-left:-4px;cursor:text}
+.vpgh .tension[contenteditable]:hover{background:var(--chip)}
+.vpgh .tension[contenteditable]:focus{background:var(--chip);color:var(--ink)}
+.vpgrp .vpgh .tension::before{content:'사야 하는 이유 · '}
 input[type=text],input[type=password],textarea,select{background:var(--panel);border-radius:10px}
 .btn{font-weight:600;border-radius:10px}
 .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
@@ -473,9 +483,9 @@ main>section{min-width:0}
         <div class="formula"><span>저녁에 장 볼 시간이 없다</span><i>×</i><span>밤 11시 주문 → 아침 7시 도착</span><i>=</i><span class="vpx">샛별배송</span></div>
         <b>순서</b>
         <ol>
-          <li>프로모션을 고르면 혜택·대상 제품이 USP로 채워져요. 브랜드 URL 분석은 선택이에요.</li>
-          <li>소비자 조사로 Pain Point와 짝지을 USP를 찾아요.</li>
-          <li>짝마다 서로 다른 전략 각도로 VP 3안을 만들고, 20점 중 16점 미만은 버려요.</li>
+          <li>브랜드명과 프로모션(시트에서 붙여넣기)만 넣고 VP 만들기를 눌러요.</li>
+          <li>AI가 혜택·대상 제품·시즌을 보고 타겟과 "지금 사야 하는 이유"를 찾아요.</li>
+          <li>이유마다 서로 다른 전략 각도로 VP 3안을 만들고, 20점 중 16점 미만은 버려요.</li>
           <li>VP를 여러 개 골라 카피 10개씩 한 번에 받고, 배너 시안까지 만들어요.</li>
         </ol>
         <b>AI 사용 방법</b>
@@ -516,22 +526,17 @@ main>section{min-width:0}
       <button class="btn ghost" id="analyzeUrl" style="width:100%;margin-top:8px">URL로 브랜드 분석</button>
       <div class="aibox" id="urlStatus" hidden></div>
       <div class="err" id="errUrl" hidden></div>
-      <div class="hint">브랜드 소개를 채우고, 원하면 브랜드 USP를 USP 목록에 더할 수 있어요. VP는 기본적으로 프로모션 USP로 만들어요.</div>
+      <div class="hint">브랜드 소개를 채우고, 원하면 브랜드 강점을 힌트에 더할 수 있어요.</div>
       <label class="f">브랜드 소개</label>
       <textarea id="about" placeholder="브랜드 철학, 제품 특징, 가격대, 판매 채널"></textarea>
       <label class="f">필수 표기 / 금지 표현</label>
       <input type="text" id="rules" placeholder="'최고·1위' 등 최상급 표현 금지">
     </details>
-  </div>
 
-  <div class="card">
-    <div class="step"><b>2</b><h2>USP · 타겟 · Pain Point</h2></div>
-    <div class="usp-h"><label class="f">USP <em>*</em> <span class="lab-note">고른 프로모션에서 자동으로 채워져요 · 고치거나 더해도 돼요</span></label><button class="tlink" id="uspFromPromo" type="button">프로모션으로 다시 채우기</button></div>
-    <div class="lihead"><span class="h-no">번호</span><span class="h-k">키워드 → 설명 순</span><span class="h-x"></span></div>
-    <div class="list" id="uspList"></div>
-    <button class="add" data-add="usp">+ USP 추가</button>
-
-    <label class="f">타겟 <em>*</em></label>
+    <details class="more" id="hints">
+      <summary>AI에게 힌트 주기 (선택) — 타겟 · 꼭 넣을 강점 · 사야 하는 이유</summary>
+      <div class="hint">비워 두면 AI가 프로모션을 보고 알아서 정해요. 적어 두면 그걸 우선해요.</div>
+    <label class="f">타겟</label>
     <div class="demo">
       <div class="seg" id="gender"><span class="lb">성별</span><button data-v="여성">여성</button><button data-v="남성">남성</button><button data-v="">전체</button></div>
       <div class="seg" id="ages"><span class="lb">연령</span><button data-v="10">10대</button><button data-v="20">20대</button><button data-v="30">30대</button><button data-v="40">40대</button><button data-v="50">50대</button><button data-v="60">60대+</button></div>
@@ -539,13 +544,18 @@ main>section{min-width:0}
       <input type="text" id="target" placeholder="설명 (선택) — 예: 패션에 관심 많은 직장인">
     </div>
 
-    <label class="f">Pain Point <em>*</em> <span class="lab-note">타겟이 겪는 불편 · 해결할 USP와 짝지어요</span></label>
-    <button class="btn ghost research" id="researchPP">소비자 조사로 Pain Point 찾기</button>
+    <div class="usp-h"><label class="f">꼭 넣을 강점 <span class="lab-note">브랜드·제품 강점 (프로모션 혜택은 자동 반영)</span></label><button class="tlink" id="uspFromPromo" type="button" hidden>프로모션으로 다시 채우기</button></div>
+    <div class="lihead"><span class="h-no">번호</span><span class="h-k">키워드 → 설명 순</span><span class="h-x"></span></div>
+    <div class="list" id="uspList"></div>
+    <button class="add" data-add="usp">+ 강점 추가</button>
+
+    <label class="f">사야 하는 이유 <span class="lab-note">고객이 지금 사려는 상황·고민</span></label>
+    <button class="btn ghost research" id="researchPP" hidden>소비자 조사로 Pain Point 찾기</button>
     <div class="aibox" id="ppStatus" hidden></div>
     <div class="err" id="errPP" hidden></div>
-    <div class="lihead"><span class="h-m">매칭 USP</span><span class="h-p">번호</span><span class="h-k">키워드 → 설명 순</span><span class="h-x"></span></div>
     <div class="list" id="ppList"></div>
-    <button class="add" data-add="pp">+ Pain Point 추가</button>
+    <button class="add" data-add="pp">+ 이유 추가</button>
+    </details>
 
     <button class="btn wide" id="genVP" style="width:100%;margin-top:18px">VP 만들기</button>
     <div class="err" id="err1" hidden></div>
@@ -556,8 +566,8 @@ main>section{min-width:0}
 <!-- RIGHT: output -->
 <section>
   <div class="card">
-    <div class="step"><b>3</b><h2>VP</h2><span class="sp"></span><button class="tlink" id="regenTop" hidden>전체 다시 제안</button></div>
-    <div id="vpOut"><div class="empty">브랜드·USP·Pain Point를 채우고 <b>VP 만들기</b>를 누르면 여기에 나와요.</div></div>
+    <div class="step"><b>2</b><h2>VP</h2><span class="sp"></span><button class="tlink" id="regenTop" hidden>전체 다시 제안</button></div>
+    <div id="vpOut"><div class="empty">브랜드명과 프로모션을 고르고 <b>VP 만들기</b>를 누르면 여기에 나와요.</div></div>
     <div class="tonebox" id="toneBox" hidden>
       <div class="lbl">카피 톤</div>
       <div class="tones" id="tones"></div>
@@ -571,7 +581,7 @@ main>section{min-width:0}
 
   <div class="card" id="copyCard" hidden>
     <div class="sechead">
-      <div class="step" style="margin:0"><b>4</b><h2>카피</h2></div><span class="sp"></span>
+      <div class="step" style="margin:0"><b>3</b><h2>카피</h2></div><span class="sp"></span>
       <button class="tlink" id="starOnly">☆ 후보만</button>
       <button class="tlink" id="copyAll">복사</button>
       <button class="tlink" id="csv">CSV</button>
@@ -794,7 +804,7 @@ function fillUspFromPromo(){
   $('#uspList').innerHTML='';list.forEach(u=>addItem('usp',u.t,u.k,undefined,u.src));renumber();markDirty();return true;
 }
 /* 프로모션을 고르거나 고치면, USP가 비었거나 프로모션에서 온 것뿐일 때만 자동으로 바꾼다 (직접 쓴 USP는 지키기) */
-function syncPromoUsp(){if(promoSel>=0&&uspIsAuto()&&fillUspFromPromo())toast('USP를 이 프로모션 기준으로 채웠어요')}
+function syncPromoUsp(){} // 프로모션 중심 화면에서는 혜택을 USP 칸에 옮기지 않고 AI 요청에 그대로 넣는다
 $('#uspFromPromo').onclick=()=>{
   if(promoSel<0)return toast('먼저 프로모션을 골라 주세요');
   if(!uspIsAuto()&&!confirm('직접 입력한 USP가 있어요. 고른 프로모션 기준으로 바꿀까요?'))return;
@@ -853,12 +863,12 @@ function loadBrand(n){
 function outState(){
   if(!vps.length&&!sets.length)return null;
   const hist={};Object.entries(pairHist).forEach(([k,s])=>hist[k]=[...s]);
-  return {vps,picked:[...picked],sets:sets.map(s=>({vp:s.vp,tone:s.tone,promo:s.promo,copies:s.copies,visual:s.visual})),mock,vpSeq,pairHist:hist,pairRound,pairSeed,savedAt:new Date().toISOString()};
+  return {vps,picked:[...picked],sets:sets.map(s=>({vp:s.vp,tone:s.tone,promo:s.promo,copies:s.copies,visual:s.visual})),mock,vpSeq,promoTarget,pairHist:hist,pairRound,pairSeed,savedAt:new Date().toISOString()};
 }
 function restoreOut(o){
   if(!o||(!(o.vps||[]).length&&!(o.sets||[]).length))return;
   vps=o.vps||[];vpSeq=Math.max(o.vpSeq||0,...vps.map(v=>v.id||0),...(o.sets||[]).map(s=>(s.vp||{}).id||0));
-  picked=new Set(o.picked||[]);pairRound=o.pairRound||{};pairSeed=o.pairSeed||{};
+  picked=new Set(o.picked||[]);promoTarget=o.promoTarget||"";pairRound=o.pairRound||{};pairSeed=o.pairSeed||{};
   pairHist={};Object.entries(o.pairHist||{}).forEach(([k,a])=>pairHist[k]=new Set(a));
   sets=(o.sets||[]).filter(s=>s&&s.vp&&(s.copies||[]).length).map(s=>({vp:vps.find(v=>v.id===s.vp.id)||s.vp,tone:s.tone||'친근',promo:s.promo||'',copies:s.copies,visual:s.visual}));
   if(o.mock)mock={...mock,...o.mock};
@@ -1045,12 +1055,12 @@ async function analyzeUrls(btn){
       const list=(j.usps||[]).filter(u=>u&&(u.k||u.t));markDirty();
       /* VP는 프로모션 USP 기준 — 브랜드 USP는 사용자가 원할 때만 목록에 더한다 */
       let added=0;
-      if(list.length&&confirm(`브랜드 USP ${list.length}개를 찾았어요.\n\n${list.map((u,i)=>`${i+1}. ${u.k||u.t}`).join('\n')}\n\nUSP 목록에 더할까요? (VP는 기본적으로 프로모션 USP로 만들어요)`)){
+      if(list.length&&confirm(`브랜드 강점 ${list.length}개를 찾았어요.\n\n${list.map((u,i)=>`${i+1}. ${u.k||u.t}`).join('\n')}\n\n힌트의 '꼭 넣을 강점'에 더할까요? (VP의 보조 근거로 쓰여요)`)){
         const empty=[...document.querySelectorAll('#uspList .li')].filter(r=>!r.querySelector('.kw').value.trim()&&!r.querySelector('.tx').value.trim());
         empty.forEach(r=>{if(document.querySelectorAll('#uspList .li').length>1)r.remove()});
         const left=[...document.querySelectorAll('#uspList .li')];if(left.length===1&&!left[0].querySelector('.kw').value.trim()&&!left[0].querySelector('.tx').value.trim())left[0].remove();
-        list.forEach(u=>addItem('usp',u.t||'',u.k||'',undefined,'브랜드 · '+(u.src||'')));renumber();added=list.length}
-      st.textContent=added?`브랜드 소개를 채우고 브랜드 USP ${added}개를 더했어요.`:'브랜드 소개를 채웠어요 (비어 있던 칸만).';toast('브랜드 분석 완료');
+        list.forEach(u=>addItem('usp',u.t||'',u.k||'',undefined,'브랜드 · '+(u.src||'')));renumber();added=list.length;$('#hints').open=true}
+      st.textContent=added?`브랜드 소개를 채우고 강점 ${added}개를 힌트에 더했어요.`:'브랜드 소개를 채웠어요 (비어 있던 칸만).';toast('브랜드 분석 완료');
     }catch(e){st.hidden=true;err.hidden=!(err.textContent=aiErr(e))}
   });
 }
@@ -1135,6 +1145,55 @@ async function aiVPs(f,list){
   if(!res.length)throw new Error('VP를 만들지 못했어요. 다시 시도해 주세요.');
   return res;
 }
+
+/* ③' 프로모션 중심 VP — 요청 한 번에 타겟 추정 → 지금 사야 하는 이유 → 이유마다 VP 3안 */
+let promoTarget='';
+const SYS_PVP=`당신은 15년차 브랜드 전략가이자 네이밍 디렉터입니다. 기획전(프로모션) 광고에 쓸 VP(Value Proposition) 키워드를 만듭니다.
+기획전 VP = 타겟이 '지금' 이 제품을 사려 할 때 겪는 진짜 긴장을, 이 기획전의 혜택·조건·대상 제품이 끝내 주는 약속의 이름. 광고주가 기획전 카피·배너·랜딩 헤드라인으로 바로 쓸 수 있어야 한다.
+
+순서대로 생각한다.
+1. 타겟 추정: 대상 제품·카테고리·혜택·시즌·브랜드 소개로 이 기획전에 가장 크게 반응할 타겟을 한 줄로 정한다 (연령대·성별·지금 처한 상황). 힌트 타겟이 있으면 그것을 따른다.
+2. 지금 사야 하는 이유 2~3개: 그 타겟이 이 시즌에 이 제품을 사려 할 때 겪는 긴장 — 구매를 미루거나 망설이게 하는 것, 시즌이 만드는 문제(연말 여행 출발, 선물 고르기, 새해 준비, 한파 등).
+   - 표면 불만에 "그게 왜 문제인가?"를 두 번 물어 진짜 이유를 찾는다. "할인하니까"는 이유가 아니다.
+   - 이유마다 그 긴장을 가장 직접 끝내는 혜택(주어진 혜택·조건·대상 제품 중 하나)을 짝짓는다. 서로 다른 이유는 서로 다른 혜택이나 다른 상황을 쓴다.
+   - label 은 4~14자 소비자 말투 키워드, reason 은 언제·왜 망설이는지 보이는 한 문장.
+   - 힌트 '사야 하는 이유'가 있으면 그것을 먼저 쓰고 모자라면 더한다. 요청에 '이유를 그대로 두라'는 목록이 있으면 그 이유(같은 id)를 바꾸지 말고 VP만 새로 만든다.
+3. 카테고리 상투어: 이 카테고리 기획전에서 경쟁사들이 다 쓰는 말 3~5개를 적고, 후보가 겹치면 탈락.
+@@RULES@@
+7. 기획전 규칙
+   - 할인율 숫자나 행사명을 그대로 VP 이름으로 내지 않는다 ('최대 65% 할인', '홀리데이 세일' 금지). 숫자·기간은 rtb 와 statement 에 쓴다.
+   - "왜 지금 이 기획전에서 사야 하는가"에 답하는 이름. 시즌 상황과 혜택이 끝내 주는 결과가 이름에서 보여야 한다.
+   - 혜택 수치·기간은 주어진 그대로만 쓴다. 없는 혜택을 만들지 않는다. '꼭 넣을 강점'이 있으면 rtb 의 보조 근거로 쓴다.
+
+출력: 설명 없이 아래 JSON 하나만 \`\`\`json 블록으로.
+{"target":"추정 타겟 한 줄","reasons":[{"id":"이유1","label":"사야 하는 이유 키워드","reason":"긴장 한 문장","benefit":"짝지은 혜택","cliches":["상투어"],"concepts":[{"kw":"VP 키워드","angle":"전략 각도 이름","statement":"[타겟]이 [시즌 상황]에 겪는 [긴장]을 [혜택]으로 끝내 [결과]를 약속한다 형태의 문장 1개","rtb":"증명 근거(혜택 수치·조건·대상 제품)","why":"왜 전략적인지 1문장","scores":{"clarity":5,"distinct":4,"proof":5,"extend":4}}]}]}`
+  .replace('@@RULES@@',SYS_VP.slice(SYS_VP.indexOf('4. 전략 각도'),SYS_VP.indexOf('7. 기획전이')).trim()
+    .replace('USP의 어떤 사실이','혜택의 어떤 조건이').replace('근거성(USP로 증명되는가)','근거성(혜택·조건으로 증명되는가)'));
+function hintText(f){
+  const us=(f.usps||[]).filter(u=>u.k||u.t),ps=(f.pps||[]).filter(p=>p.k||p.t);const tg=[f.targetKw,f.target].filter(Boolean).join(' ');
+  if(!us.length&&!ps.length&&!tg)return '';
+  return `\n\n[사용자 힌트 — 있으면 우선]`+(tg?`\n- 타겟: ${tg}`:'')+(us.length?`\n- 꼭 넣을 강점:\n${us.map((u,i)=>`  ${i+1}. ${u.k}${u.t?' — '+u.t:''}`).join('\n')}`:'')+(ps.length?`\n- 사야 하는 이유:\n${ps.map((p,i)=>`  ${i+1}. ${p.k}${p.t?' — '+p.t:''}`).join('\n')}`:'');
+}
+/* keep: 이유를 그대로 두고 VP만 새로 만들 묶음 (없으면 이유부터 새로) */
+async function aiPromoVPs(f,keep){
+  const head=`브랜드: ${f.brand}\n카테고리: ${f.category||'-'}\n브랜드 소개: ${f.about||'-'}\n필수 표기/금지 표현: ${f.rules||'-'}${promoText(f)}${hintText(f)}`;
+  const tail=keep&&keep.length
+    ?`\n\n[이유를 그대로 두라 — 아래 이유(id·label·reason·benefit)는 그대로 쓰고, 이유마다 VP 3안만 새로 만든다]\n`+keep.map(g=>{const avoid=[...(pairHist[g.pair]||[])];
+      return `- id: ${g.pair}\n  label: ${g.label}\n  reason: ${g.reason}\n  benefit: ${g.benefit}${avoid.length?`\n  이미 제안한 이름(겹치지 말 것, 비슷한 변형도 금지): ${avoid.join(', ')}`:''}`}).join('\n')+(promoTarget?`\n\n타겟은 그대로: ${promoTarget}`:'')
+    :'\n\n이 기획전의 타겟을 정하고, 지금 사야 하는 이유 2~3개를 찾아 이유마다 VP 3안을 만들어 주세요.';
+  const j=parseJSON(await runAI({title:keep?'VP 다시 제안':'기획전 VP 만들기',system:SYS_PVP,effort:'high',tools:undefined,prompt:head+tail}));
+  if(j.target&&!(keep&&promoTarget))promoTarget=String(j.target).trim();
+  const promo=(promoOf(f)||{}).name||'';const res=[];
+  (j.reasons||[]).forEach((r,k)=>{
+    let pair=keep?(keep.find(g=>g.pair===String(r.id))||keep[k]||{}).pair:`이유${k+1}`;if(!pair)return;
+    const g=keep?keep.find(x=>x.pair===pair):null;
+    const label=g?g.label:String(r.label||r.reason||'').trim(),reason=g?g.reason:String(r.reason||'').trim(),benefit=g?g.benefit:String(r.benefit||'').trim();
+    (r.concepts||[]).slice(0,3).forEach(c=>{if(!c||!c.kw)return;const sc=c.scores||{};
+      res.push({id:++vpSeq,promo,target:promoTarget,pair,kw:String(c.kw).trim(),tech:c.angle||'컨셉',meaning:c.statement||'',rtb:c.rtb||'',why:c.why||'',tension:reason,cliches:r.cliches||(g?g.cliches:[])||[],
+        score:['clarity','distinct','proof','extend'].reduce((s,k2)=>s+(+sc[k2]||0),0),usp:benefit,pp:label,tags:[tag(c.kw)]})})});
+  if(!res.length)throw new Error('VP를 만들지 못했어요. 답의 JSON을 확인하고 다시 시도해 주세요.');
+  return res;
+}
 const ANGLES=[['문제제기','익숙한 불편을 짚어 스크롤을 멈추게 함'],['공감','타겟 본인의 목소리로 동일시 유도'],['해결 제시','문제→해결을 짧게 끊어 컨셉 인지'],['질문형','질문으로 자기 해당 여부 판단 유도'],['비포/애프터','전후 대비로 효용을 상상하게 함'],['손실회피','변하지 않을 때의 손해 강조'],['타겟 호명','타겟을 호명해 "내 얘기"로 인식'],['이유 제시','선택 근거(RTB)를 전면 배치'],['브랜드 선언','컨셉을 브랜드 정체성으로 연결'],['감성/약속','불편이 사라진 상태를 약속']];
 /* 톤앤무드별 템플릿 (ANGLES 순서와 동일) — x:{pp,usp,kw,b(브랜드),tk(타겟),cat} */
 const TONES={
@@ -1187,13 +1246,14 @@ const SYS_COPY=`당신은 퍼포먼스 광고(메타·구글·네이버 배너) 
 /* AI 없이 만들 때의 기본 이미지 프롬프트 */
 function ruleVisual(v,f){
   return {concept:`${v.pp||'불편'}이 사라진 순간의 ${f.category||'제품'} 사용 장면`,
-    prompt:`Clean lifestyle advertising photo for a Korean ${f.category||'consumer'} brand. A ${f.targetKw||'young Korean adult'} in an everyday moment, visibly relieved and comfortable — the frustration of "${v.pp||''}" is gone. Product placed naturally in the scene. Soft natural daylight, bright airy palette, shallow depth of field, editorial photography style. Leave generous empty negative space in the upper third for headline text. No text, no letters, no logos, no watermarks in the image.`};
+    prompt:`Clean lifestyle advertising photo for a Korean ${f.category||'consumer'} brand. A ${v.target||f.targetKw||"young Korean adult"} in an everyday moment, visibly relieved and comfortable — the frustration of "${v.pp||''}" is gone. Product placed naturally in the scene. Soft natural daylight, bright airy palette, shallow depth of field, editorial photography style. Leave generous empty negative space in the upper third for headline text. No text, no letters, no logos, no watermarks in the image.`};
 }
 /* 여러 VP의 카피를 요청 한 번에 — {vpId: copies[]} 를 돌려준다 */
 async function aiCopies(list,f){
   const T=TONES[f.tone]||TONES['친근'];
-  const prompt=`브랜드: ${f.brand}\n카테고리: ${f.category||'-'}\n브랜드 소개: ${f.about||'-'}\n필수 표기/금지 표현: ${f.rules||'-'}\n타겟: ${f.targetKw} ${f.target||''}\n톤: ${f.tone} — ${T.ai}${promoText(f)}\n\n소구 각도 10개(순서대로):\n${ANGLES.map(([a,w],i)=>`${i+1}. ${a} — ${w}`).join('\n')}\n\n카피를 쓸 VP ${list.length}개:\n`+
-    list.map(v=>`[VP ${v.id}] 키워드: ${v.kw}\n  VP 문장: ${v.meaning||'-'}\n  진짜 긴장: ${v.tension||'-'}\n  근거(RTB): ${v.rtb||'-'}\n  매칭 USP: ${v.usp} / 매칭 P.P: ${v.pp}`).join('\n');
+  const prompt=`브랜드: ${f.brand}\n카테고리: ${f.category||'-'}\n브랜드 소개: ${f.about||'-'}\n필수 표기/금지 표현: ${f.rules||'-'}\n타겟: ${list[0].target||[f.targetKw,f.target].filter(Boolean).join(' ')||'-'}\n톤: ${f.tone} — ${T.ai}${promoText(f)}\n\n소구 각도 10개(순서대로):\n${ANGLES.map(([a,w],i)=>`${i+1}. ${a} — ${w}`).join('\n')}\n\n카피를 쓸 VP ${list.length}개:\n`+
+    list.map(v=>`[VP ${v.id}] 키워드: ${v.kw}\n  VP 문장: ${v.meaning||'-'}\n  진짜 긴장: ${v.tension||'-'}\n  근거(RTB): ${v.rtb||'-'}\n  혜택: ${v.usp} / 사야 하는 이유: ${v.pp}${v.target?`
+  타겟: ${v.target}`:""}`).join('\n');
   const txt=await runAI({title:`컨셉 카피 뽑기 — VP ${list.length}개 × 10개`,system:SYS_COPY,effort:'medium',prompt,alt:{label:'AI 없이 템플릿으로'}});
   const out={};
   if(txt==null){list.forEach(v=>out[v.id]={copies:ruleCopies(v,f),visual:ruleVisual(v,f)});return out}
@@ -1207,7 +1267,7 @@ async function aiCopies(list,f){
   return out;
 }
 function ruleCopies(v,f){
-  const x={pp:v.pp,usp:v.usp,kw:v.kw,b:f.brand,tk:f.targetKw,cat:f.category};const T=TONES[f.tone]||TONES['친근'];
+  const x={pp:v.pp,usp:v.usp,kw:v.kw,b:f.brand,tk:v.target||f.targetKw||"고객",cat:f.category};const T=TONES[f.tone]||TONES['친근'];
   const cs=ANGLES.map(([ang,why],i)=>{const [m,s]=T.t[i](x);return {angle:ang,main:m,sub:s,why}});
   const p=promoOf(f); // 기획전이면 손실회피·이유 제시 카피의 서브에 혜택·기간을 넣는다
   if(p&&(p.benefit||p.end)){const ben=String(p.benefit||'').split(/[\/·,]/)[0].trim().slice(0,14);const until=p.end?`~${+p.end.slice(5,7)}/${+p.end.slice(8,10)}`:'';
@@ -1216,19 +1276,23 @@ function ruleCopies(v,f){
 }
 
 /* ---------- render ---------- */
-function resetOut(){vps=[];picked=new Set();sets=[];boardTab='all';$('#vpOut').innerHTML='<div class="empty">브랜드·USP·Pain Point를 채우고 <b>VP 만들기</b>를 누르면 여기에 나와요.</div>';$('#vpBar').hidden=true;$('#toneBox').hidden=true;$('#regenTop').hidden=true;pairSeed={};pairHist={};pairRound={};$('#copyCard').hidden=true}
+function resetOut(){vps=[];promoTarget="";picked=new Set();sets=[];boardTab='all';$('#vpOut').innerHTML='<div class="empty">브랜드명과 프로모션을 고르고 <b>VP 만들기</b>를 누르면 여기에 나와요.</div>';$('#vpBar').hidden=true;$('#toneBox').hidden=true;$('#regenTop').hidden=true;pairSeed={};pairHist={};pairRound={};$('#copyCard').hidden=true}
 function renderVPs(){
   const groups=[];vps.forEach((v,i)=>{let g=groups.find(x=>x.pair===v.pair);if(!g){g={pair:v.pair,usp:v.usp,pp:v.pp,tension:v.tension,cliches:v.cliches,items:[]};groups.push(g)}g.items.push(i)});
   const usedPromo=[...new Set(vps.map(v=>v.promo).filter(Boolean))].join(', ');
-  $('#vpOut').innerHTML=(usedPromo?`<div class="pbadge">기획전 기준 · ${esc(usedPromo)}</div>`:'')+`<div class="vpsel"><span id="pickCnt"></span><span class="sp"></span><button data-s="best">짝마다 최고점</button><button data-s="all">전체</button><button data-s="none">해제</button></div>`+
-    groups.map(g=>`<div class="vpgrp"><div class="vpgh"><span class="pn">${esc(g.pair)}</span><span class="pair">${esc(g.usp)} <i>×</i> ${esc(g.pp)}</span><button class="rg tlink" data-pair="${esc(g.pair)}" ${(pairRound[g.pair]||1)>MAX_REFRESH?'disabled':''}>다시 제안 ${(pairRound[g.pair]||1)-1}/${MAX_REFRESH}</button>`+
-    (g.tension?`<div class="tension">${esc(g.tension)}</div>`:'')+`</div><div class="vpcards">`+
+  const tgt=[...new Set(vps.map(v=>v.target).filter(Boolean))][0]||'';
+  $('#vpOut').innerHTML=(usedPromo||tgt?`<div class="vphead">${usedPromo?`<span class="pbadge">기획전 · ${esc(usedPromo)}</span>`:''}${tgt?`<span class="tbadge">타겟 · ${esc(tgt)}</span>`:''}</div>`:'')+`<div class="vpsel"><span id="pickCnt"></span><span class="sp"></span><button data-s="best">이유마다 최고점</button><button data-s="all">전체</button><button data-s="none">해제</button></div>`+
+    groups.map(g=>`<div class="vpgrp"><div class="vpgh"><span class="pn">${esc(g.pair)}</span><span class="pair">${esc(g.pp)} <i>×</i> ${esc(g.usp)}</span><button class="rg tlink" data-pair="${esc(g.pair)}" ${(pairRound[g.pair]||1)>MAX_REFRESH?'disabled':''}>다시 제안 ${(pairRound[g.pair]||1)-1}/${MAX_REFRESH}</button>`+
+    (g.tension?`<div class="tension" contenteditable="true" spellcheck="false" data-pair="${esc(g.pair)}" title="눌러서 고치면 다시 제안할 때 반영돼요">${esc(g.tension)}</div>`:'')+`</div><div class="vpcards">`+
     g.items.map(i=>{const v=vps[i];const has=sets.some(s=>s.vp===v);return `<div class="vp ${picked.has(v.id)?'on':''}" data-i="${i}" title="눌러서 고르기"><span class="radio"></span>
     <div class="kwv" contenteditable="true" spellcheck="false" title="눌러서 이름 다듬기">${esc(v.kw)}</div>
     <div class="mean">${esc(v.meaning||'')}</div>
     <div class="vmeta">${esc(v.tech||'컨셉')}${v.score?` · ${v.score}/20`:''}${has?` · <span class="has" data-go="${v.id}">카피 보기</span>`:''}</div>
     ${v.rtb||v.why?`<details class="why"><summary>근거 보기</summary>${v.rtb?`<p><b>근거</b> ${esc(v.rtb)}</p>`:''}${v.why?`<p><b>전략</b> ${esc(v.why)}</p>`:''}${(g.cliches||[]).length?`<p><b>피한 상투어</b> ${g.cliches.map(esc).join(', ')}</p>`:''}</details>`:''}</div>`}).join('')+`</div></div>`).join('')+
-    `<div class="vpnote">짝마다 다시 제안은 ${MAX_REFRESH}회까지, 나온 이름은 다시 나오지 않아요. 집행 전 상표 중복을 확인하세요.</div>`;
+    `<div class="vpnote">'사야 하는 이유' 문장은 눌러서 고칠 수 있고, 다시 제안하면 고친 이유로 VP를 만들어요. 이유마다 다시 제안은 ${MAX_REFRESH}회까지, 나온 이름은 다시 나오지 않아요. 집행 전 상표 중복을 확인하세요.</div>`;
+  document.querySelectorAll('.vpgh .tension[contenteditable]').forEach(t=>{
+    t.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();t.blur()}};
+    t.oninput=()=>{const txt=t.textContent.trim();vps.forEach(v=>{if(v.pair===t.dataset.pair)v.tension=txt});persistSoon()}});
   document.querySelectorAll('.vp').forEach(el=>{const v=vps[+el.dataset.i];
     el.onclick=e=>{if(e.target.closest('.kwv,.has,details'))return;picked.has(v.id)?picked.delete(v.id):picked.add(v.id);el.classList.toggle('on',picked.has(v.id));syncPick()};
     const kw=el.querySelector('.kwv');kw.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();kw.blur()}};
@@ -1399,7 +1463,7 @@ $('#mkZip').onclick=e=>busy(e.currentTarget,'만드는 중',async()=>{
 
 /* ---------- actions ---------- */
 function validate(f,errEl){
-  const miss=[];if(!f.brand)miss.push('브랜드명');if(!f.usps.some(u=>u.k||u.t))miss.push('USP 키워드');if(!f.targetKw)miss.push('타겟 성별·연령');if(!pairs(f).length)miss.push('Pain Point 키워드');
+  const miss=[];if(!f.brand)miss.push('브랜드명');if(!promoOf(f))miss.push('프로모션(목록에서 하나 고르기)');
   if(miss.length){errEl.textContent=miss.join(', ')+'을(를) 입력하세요';errEl.hidden=false;return false}errEl.hidden=true;return true;
 }
 async function busy(btn,label,fn){const o=btn.innerHTML;btn.disabled=true;btn.innerHTML=`<span class="spin"></span>${label}`;try{await fn()}finally{btn.disabled=false;btn.innerHTML=o}}
@@ -1411,16 +1475,19 @@ function syncRegen(){
 function track(list){ // 이름 이력 기록, 새 이름 수 반환
   let fresh=0;list.forEach(v=>{const h=pairHist[v.pair]||(pairHist[v.pair]=new Set());if(!h.has(v.kw)){fresh++;h.add(v.kw)}});return fresh;
 }
+/* 지금 화면의 '사야 하는 이유' 묶음 (다시 제안할 때 이유는 그대로 두고 VP만 새로) */
+function reasonGroups(){const gs=[];vps.forEach(v=>{if(!gs.some(g=>g.pair===v.pair))gs.push({pair:v.pair,label:v.pp,reason:v.tension,benefit:v.usp,cliches:v.cliches||[]})});return gs}
 async function doVP(btn,regen){
   const f=getForm();if(!validate(f,$('#err1')))return;$('#err2').hidden=true;
+  let keep=null;
   if(!regen){pairSeed={};pairHist={};pairRound={};}
-  else{const ps=pairs(f).filter(x=>(pairRound[x.pair]||1)<=MAX_REFRESH);if(!ps.length)return toast(`모든 조합이 다시 제안 ${MAX_REFRESH}회를 다 썼어요`);ps.forEach(x=>pairSeed[x.pair]=(pairSeed[x.pair]||0)+1);}
-  await busy(btn,regen?'다시 제안 중':'생성 중',async()=>{
-    try{const list=await aiVPs(f,regen?pairs(f).filter(x=>(pairRound[x.pair]||1)<=MAX_REFRESH):pairs(f));if(!list.length)throw new Error('컨셉을 만들지 못했어요. 다시 시도해 주세요.');
+  else{keep=reasonGroups().filter(g=>(pairRound[g.pair]||1)<=MAX_REFRESH);if(!keep.length)return toast(`모든 이유가 다시 제안 ${MAX_REFRESH}회를 다 썼어요`)}
+  await busy(btn,regen?'다시 제안 중':'만드는 중',async()=>{
+    try{const list=await aiPromoVPs(f,keep);
       let use=list;
-      if(regen){const done=new Set(pairs(f).filter(x=>(pairRound[x.pair]||1)>MAX_REFRESH).map(x=>x.pair));use=list.filter(v=>!done.has(v.pair)).concat(vps.filter(v=>done.has(v.pair)));
-        const order=pairs(f).map(x=>x.pair);use.sort((a,b)=>order.indexOf(a.pair)-order.indexOf(b.pair));}
-      const fresh=track(use.filter(v=>!regen||!vps.includes(v)));pairs(f).forEach(x=>{if(!regen||(pairRound[x.pair]||1)<=MAX_REFRESH)pairRound[x.pair]=(pairRound[x.pair]||0)+1});
+      if(regen){const order=reasonGroups().map(g=>g.pair);const redone=new Set(keep.map(g=>g.pair));
+        use=list.concat(vps.filter(v=>!redone.has(v.pair)));use.sort((a,b)=>order.indexOf(a.pair)-order.indexOf(b.pair))}
+      const fresh=track(list);new Set(list.map(v=>v.pair)).forEach(p=>pairRound[p]=(pairRound[p]||0)+1);
       vps=use;renderVPs();
       if(regen)toast(`새 컨셉 ${fresh}개를 제안했어요`);
       if(window.innerWidth<900)$('#vpOut').scrollIntoView({behavior:'smooth'});}
@@ -1430,15 +1497,15 @@ async function doVP(btn,regen){
 }
 async function regenPair(pair,btn){
   const f=getForm();if(!validate(f,$('#err1')))return;
-  if((pairRound[pair]||1)>MAX_REFRESH)return toast(`${pair} 조합은 다시 제안 ${MAX_REFRESH}회를 다 썼어요`);
+  if((pairRound[pair]||1)>MAX_REFRESH)return toast(`이 이유는 다시 제안 ${MAX_REFRESH}회를 다 썼어요`);
   pairSeed[pair]=(pairSeed[pair]||0)+1;
   await busy(btn,'제안 중',async()=>{
-    try{const list=await aiVPs(f,pairs(f).filter(x=>x.pair===pair));if(!list.length)throw new Error('컨셉을 만들지 못했어요. 다시 시도해 주세요.');
+    try{const list=await aiPromoVPs(f,reasonGroups().filter(g=>g.pair===pair));
       const fresh=track(list);pairRound[pair]=(pairRound[pair]||1)+1;
       const first=vps.findIndex(v=>v.pair===pair);const rest=vps.filter(v=>v.pair!==pair);
       rest.splice(first<0?rest.length:first,0,...list);vps=rest;
       renderVPs();
-      toast(`${pair} 조합 새 컨셉 ${fresh}개 · 남은 다시 제안 ${MAX_REFRESH-(pairRound[pair]-1)}회`);
+      toast(`새 컨셉 ${fresh}개 · 남은 다시 제안 ${MAX_REFRESH-(pairRound[pair]-1)}회`);
       const g=[...document.querySelectorAll('.vpgh .rg')].find(b=>b.dataset.pair===pair);if(g)g.closest('.vpgrp').scrollIntoView({behavior:'smooth',block:'nearest'});}
     catch(e){$('#err2').hidden=!($('#err2').textContent=aiErr(e))}
   });
@@ -1476,8 +1543,7 @@ $('#csv').onclick=()=>{
 };
 $('#sample').onclick=()=>{setForm({brand:'순면하루',category:'생리대',tone:'친근',about:'유기농 순면 커버와 무향 설계를 내세운 생리대 브랜드. 스마트스토어·자사몰 판매.',rules:'최상급(최고·1위) 표현 금지',
   promos:[{start:'2026-12-01',end:'2026-12-31',name:'연말 순면 기획전',benefit:'정기배송 첫 달 50% 할인 / 3팩 세트 20% 할인',products:'순면 중형·대형 3팩 세트',content:'메타 이미지 소재 3개'}],promoSel:0,
-  usps:promoUsps({start:'2026-12-01',end:'2026-12-31',name:'연말 순면 기획전',benefit:'정기배송 첫 달 50% 할인 / 3팩 세트 20% 할인',products:'순면 중형·대형 3팩 세트'}),demo:{g:'여성',ages:['20','30']},target:'민감한 피부의 직장인',
-  pps:[{k:'떨어질 때마다 급하게 구매',t:'생리 직전에야 남은 게 없는 걸 알고 아무거나 급하게 산다',u:0},{k:'좋은 제품은 비싸다',t:'순면 제품은 써 보고 싶지만 매달 쓰는 소모품이라 가격이 부담',u:1}]});setEditing('');refreshBrands('');resetOut();saveDraftOnly();toast('예시를 채웠어요')};
+  usps:[],pps:[]});setEditing('');refreshBrands('');resetOut();saveDraftOnly();toast('예시를 채웠어요')};
 
 /* 처음 들어오면 입력값은 항상 빈 상태로 시작 (저장된 브랜드는 유지) */
 ['ccs_mode','ccs_key','ccs_model','ccs_ai_key'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});setForm({});editing='';LS.set('ccs_editing','');try{localStorage.removeItem('ccs_draft')}catch(e){}refreshBrands('');dirty=false;renderEditing();showView('studio');
