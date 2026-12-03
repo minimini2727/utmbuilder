@@ -566,6 +566,12 @@ main>section{min-width:0}
     <input type="text" id="pProducts" placeholder="바퀴교체 캐리어, 메탈릭 컬렉션">
     <label class="f">프로모션 링크</label>
     <input type="text" id="pLink" placeholder="https://…">
+    <details class="more" id="pageMore">
+      <summary>행사 페이지 내용 붙여넣기 — AI가 링크를 못 열 때</summary>
+      <div class="hint">행사 페이지를 열고 <b>Ctrl+A → Ctrl+C</b>로 전체를 복사해 붙여 넣으세요. AI가 링크 대신 이 내용으로 혜택·제품·조건을 확인해요. 혜택이 이미지 안에만 있으면 페이지를 캡처해 채팅에 같이 첨부하세요.</div>
+      <textarea id="pPage" rows="5" spellcheck="false" placeholder="행사 페이지 전체 글을 여기에 붙여 넣기"></textarea>
+      <div class="hint" id="pPageInfo"></div>
+    </details>
     <label class="f">이미지 에셋 <span class="lab-note">배너 시안에 쓰여요 · 이 브라우저에 저장</span></label>
     <div class="assets" id="assets"></div>
     <label class="assetadd"><input type="file" id="assetFile" accept="image/*" multiple hidden>+ 이미지 올리기</label>
@@ -680,7 +686,7 @@ main>section{min-width:0}
     <div class="ho-step"><b>1</b><div>
       <p>요청문을 복사해 AI 채팅을 엽니다. 새 대화 입력창에 <b>붙여 넣기(Ctrl+V)</b> 후 보내 주세요.</p>
       <div class="ho-btns"><button class="btn" id="hoClaude">Claude에서 열기</button><button class="btn ghost" id="hoGpt">ChatGPT에서 열기</button><button class="btn ghost" id="hoCopy">요청문만 복사</button></div>
-      <div class="hint" style="margin-top:6px">웹 검색이 켜져 있어야 URL·리뷰를 읽을 수 있어요. 1~3분 걸릴 수 있어요.</div>
+      <div class="hint" style="margin-top:6px">채팅의 <b>웹 검색</b>이 켜져 있어야 링크·리뷰를 읽을 수 있어요. 링크가 안 열리면 행사 페이지 캡처를 채팅에 같이 첨부하거나, ① 프로모션 정보의 <b>'행사 페이지 내용 붙여넣기'</b>를 써 주세요. 1~3분 걸릴 수 있어요.</div>
     </div></div>
     <div class="ho-step"><b>2</b><div>
       <p>답이 끝나면 마지막 <b>JSON 코드 블록</b>(또는 답 전체)을 복사해 아래에 붙여 넣으세요.</p>
@@ -776,7 +782,17 @@ $('#assetFile').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(f
 
 /* ---------- 폼 ---------- */
 const F=['brand','category','about','rules','urls','strengths','hintTarget'];
-const P=[['name','pName'],['start','pStart'],['end','pEnd'],['scheme','pScheme'],['products','pProducts'],['link','pLink']];
+const P=[['name','pName'],['start','pStart'],['end','pEnd'],['scheme','pScheme'],['products','pProducts'],['link','pLink'],['page','pPage']];
+/* 붙여 넣은 행사 페이지 글 정리: 빈 줄·중복 줄·메뉴 같은 짧은 줄을 줄이고 길이를 제한한다 */
+const PAGE_MAX=8000;
+function cleanPage(t){
+  const seen=new Set();const lines=String(t||'').replace(/\r/g,'').split('\n').map(s=>s.replace(/\s+/g,' ').trim())
+    .filter(s=>s&&s.length>1&&!seen.has(s)&&seen.add(s));
+  const out=lines.join('\n');return out.length>PAGE_MAX?out.slice(0,PAGE_MAX)+'\n…(이하 생략)':out;
+}
+function pageInfo(){const raw=$('#pPage').value.trim();const n=cleanPage(raw).length;
+  $('#pPageInfo').textContent=raw?`정리 후 ${n.toLocaleString()}자가 AI 요청에 들어가요${raw.length>PAGE_MAX?' (너무 길어서 앞부분만)':''}`:''}
+$('#pPage').addEventListener('input',pageInfo);
 function getForm(){
   const f={v:3,tone,media:[...media],assets:assets.map(a=>({...a})),promo:{}};
   F.forEach(k=>f[k]=$('#'+k).value.trim());P.forEach(([k,id])=>f.promo[k]=$('#'+id).value.trim());
@@ -790,7 +806,7 @@ function setForm(f){
   F.forEach(k=>$('#'+k).value=f[k]||'');
   if(!f.strengths&&(f.usps||[]).length)$('#strengths').value=f.usps.filter(u=>u&&(u.k||u.t)).map(u=>[u.k,u.t].filter(Boolean).join(' — ')).join('\n');
   if(!f.hintTarget&&(f.targetKw||f.target))$('#hintTarget').value=[f.targetKw,f.target].filter(Boolean).join(' ');
-  P.forEach(([k,id])=>$('#'+id).value=p[k]||'');
+  P.forEach(([k,id])=>$('#'+id).value=p[k]||'');$('#pageMore').open=!!p.page;pageInfo();
   tone=TONES[f.tone]?f.tone:'친근';renderTones();
   media=new Set((f.media||[]).filter(m=>MEDIA[m]));if(!media.size)media.add('공통');renderMedia();
   assets=(f.assets||[]).map(a=>({...a}));renderAssets();
@@ -802,8 +818,9 @@ function promoText(f){
   const p=promoOf(f);
   const days=p.start&&p.end?Math.round((new Date(p.end)-new Date(p.start))/864e5)+1:0;
   return `\n\n[이번 프로모션]\n- 프로모션명: ${p.name||'-'}\n- 기간: ${p.start||'?'} ~ ${p.end||'?'}${days>0?` (${days}일)`:''}\n- 주요 스킴(혜택·조건): ${p.scheme||'-'}\n- 주요 제품: ${p.products||'-'}`+
-    (p.link?`\n- 프로모션 링크: ${p.link} (열어 볼 수 있으면 혜택·대상 제품·조건을 확인)`:'')+
-    ((f.assets||[]).length?`\n- 이미지 에셋: ${f.assets.map(a=>a.name).join(', ')} (채팅에 첨부돼 있으면 제품·무드를 참고)`:'');
+    (p.link?`\n- 프로모션 링크: ${p.link}`+(p.page?' (아래 붙여 넣은 행사 페이지 내용을 우선 근거로 쓰고, 링크는 열리면 참고만)':' (열어 볼 수 있으면 혜택·대상 제품·조건을 확인. 열리지 않으면 열리지 않았다고 짧게 말하고 주어진 정보로 진행)'):'')+
+    ((f.assets||[]).length?`\n- 이미지 에셋: ${f.assets.map(a=>a.name).join(', ')} (채팅에 첨부돼 있으면 제품·무드를 참고)`:'')+
+    (p.page?`\n\n[행사 페이지 내용 — 사용자가 직접 복사해 붙여 넣음. 혜택 수치·제품명·가격·조건은 여기 적힌 그대로만 쓴다]\n${cleanPage(p.page)}`:'');
 }
 const brandText=f=>`브랜드: ${f.brand}\n카테고리: ${f.category||'-'}\n브랜드 소개: ${f.about||'-'}\n브랜드 강점(보조 근거): ${f.strengths?'\n'+f.strengths.split('\n').filter(Boolean).map(s=>'  - '+s).join('\n'):'-'}\n필수 표기/금지 표현: ${f.rules||'-'}`;
 
