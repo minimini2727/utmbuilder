@@ -435,6 +435,53 @@ main>section{min-width:0}
 #promoPasteBox{margin-top:8px}
 #promoPaste{min-height:90px;font-size:12.5px}
 .pbadge{display:inline-block;font-size:12px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:99px;padding:4px 11px;margin-bottom:12px}
+
+/* ===== v3 — 프로모션 → 불편함 분석 → VP 3개 → 매체별 카피 아이디어 ===== */
+.lbl2{font-size:12.5px;font-weight:600;color:var(--sub);margin:14px 0 8px}
+.lbl2:first-of-type{margin-top:0}
+.assets{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;margin-bottom:8px}
+.asset{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--chip)}
+.asset img{width:100%;height:100%;object-fit:cover;display:block}
+.asset .x{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:13px;line-height:22px;padding:0;cursor:pointer}
+.asset .nm{position:absolute;left:0;right:0;bottom:0;font-size:10.5px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.6));padding:10px 5px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.assetadd{display:block;border:1px dashed var(--line);border-radius:10px;padding:9px;text-align:center;color:var(--sub);font-size:13px;cursor:pointer}
+.assetadd:hover{border-color:var(--accent);color:var(--accent)}
+#promoPasteBox{margin:0 0 14px;padding:12px;background:var(--bg);border-radius:12px}
+#promoPaste{min-height:80px;font-size:12.5px}
+#promoRows{margin-top:10px}
+.pains{border:1px solid var(--line);border-radius:12px;padding:0 14px;margin-bottom:16px}
+.pains>summary{cursor:pointer;padding:11px 0;font-size:13.5px;font-weight:700;list-style:none;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.pains>summary::-webkit-details-marker{display:none}
+.pains>summary::before{content:'▸';color:var(--sub);font-size:11px}
+.pains[open]>summary::before{content:'▾'}
+.pains ul{margin:0 0 12px;padding-left:18px;font-size:13px;line-height:1.55}
+.pains li{margin-bottom:8px}
+.pains li b{font-weight:700}
+.pains .solved{color:var(--accent);font-weight:600;white-space:nowrap}
+.pains .ev{font-size:11.5px;color:var(--sub)}
+.pains .ev a{color:var(--accent)}
+.vp3{display:flex;flex-direction:column;gap:12px}
+.vp3 .vp{padding:18px 18px 14px}
+.vtop{display:flex;align-items:center;gap:8px;margin-bottom:6px;padding-right:28px}
+.vno{font-size:11.5px;font-weight:700;color:var(--sub);background:var(--chip);border-radius:6px;padding:2px 8px}
+.vconcept{font-size:12px;font-weight:700;color:var(--accent)}
+.vp3 .vp .kwv{font-size:20px;line-height:1.35;margin:0 0 6px}
+.vp3 .vp .mean{font-size:13.5px;color:var(--ink)}
+.vrow{font-size:12.5px;color:var(--sub);margin-top:6px;line-height:1.5}
+.vrow b{color:var(--ink);font-weight:600;margin-right:4px}
+.vrow.idea{background:var(--bg);border-radius:8px;padding:7px 10px;margin-top:8px}
+.bvp{margin-bottom:22px}
+.bvp-h{margin-bottom:10px}
+.bvp-h b{font-size:17px;font-weight:700;letter-spacing:-.02em}
+.bvp-h .m{font-size:12px;color:var(--sub);margin-top:2px}
+.mtag{display:inline-block;font-size:12px;font-weight:700;color:var(--ink);background:var(--chip);border-radius:7px;padding:3px 9px}
+.bset-h .spec{font-size:12px;color:var(--sub)}
+.bset-h{align-items:center}
+.mkassets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.mkassets button{width:52px;height:52px;border-radius:8px;border:2px solid transparent;padding:0;overflow:hidden;background:var(--chip);cursor:pointer}
+.mkassets button.on{border-color:var(--accent)}
+.mkassets img{width:100%;height:100%;object-fit:cover;display:block}
+.pin{font-size:12px;color:var(--sub);margin-top:6px}
 </style>
 </head>
 <body>
@@ -456,8 +503,8 @@ main>section{min-width:0}
   <div class="top-in">
     <div class="logo">Concept<span>.</span>Copy Studio</div>
     <nav class="tabs" role="tablist">
-      <button id="tabStudio" class="on">카피 스튜디오</button>
-      <button id="tabBrands">브랜드 관리 <span class="cnt" id="brandCnt">0</span></button>
+      <button id="tabStudio" class="on">VP 아이디어</button>
+      <button id="tabBrands">저장 목록 <span class="cnt" id="brandCnt">0</span></button>
     </nav>
     <div class="top-sp"></div>
     <button class="logout" id="logout" type="button">로그아웃</button>
@@ -468,120 +515,106 @@ main>section{min-width:0}
 <div class="toolbar">
   <div class="toolbar-in">
     <div class="brandbar">
-      <select id="brandList" aria-label="브랜드 불러오기"><option value="">+ 새 브랜드</option></select>
+      <select id="brandList" aria-label="저장한 작업 불러오기"><option value="">+ 새 작업</option></select>
       <button class="btn sm" id="saveBrand">저장</button>
-      <button class="btn ghost sm" id="saveAsNew" hidden>새 브랜드로 저장</button>
     </div>
-    <div class="editing" id="editing"><span class="dot"></span><span id="editTxt">새 브랜드 작성 중</span><span class="st" id="editSt"></span></div>
+    <div class="editing" id="editing"><span class="dot"></span><span id="editTxt">새 작업</span><span class="st" id="editSt"></span></div>
     <span class="top-sp"></span>
-    <a href="#" id="goMgr" class="tlink">브랜드 관리</a>
+    <a href="#" id="goMgr" class="tlink">저장 목록</a>
     <details class="help" id="aiSet">
       <summary class="tlink">도움말</summary>
       <div class="help-pop">
-        <b>VP란?</b>
-        <p>P.P 뒤에 숨은 진짜 긴장을 브랜드만의 근거(USP)로 끝내 주는 '새 기준'의 이름이에요. 단어 조합이 아니라 서비스·기능명으로 바로 쓸 수 있는 약속.</p>
-        <div class="formula"><span>저녁에 장 볼 시간이 없다</span><i>×</i><span>밤 11시 주문 → 아침 7시 도착</span><i>=</i><span class="vpx">샛별배송</span></div>
+        <b>이 도구는</b>
+        <p>프로모션 정보로 광고 VP(가치 제안)와 카피 아이디어를 빠르게 얻는 도구예요. 결과는 아이디어 초안이니 다듬어서 쓰세요.</p>
         <b>순서</b>
         <ol>
-          <li>브랜드명과 프로모션(시트에서 붙여넣기)만 넣고 VP 만들기를 눌러요.</li>
-          <li>AI가 혜택·대상 제품·시즌을 보고 타겟과 "지금 사야 하는 이유"를 찾아요.</li>
-          <li>이유마다 서로 다른 전략 각도로 VP 3안을 만들고, 20점 중 16점 미만은 버려요.</li>
-          <li>VP를 여러 개 골라 카피 10개씩 한 번에 받고, 배너 시안까지 만들어요.</li>
+          <li>프로모션 정보를 채워요. 프로모션 스케줄 시트에서 붙여 넣을 수도 있어요.</li>
+          <li>[VP 3개 제안받기] — AI가 이 산업 타겟의 불편함을 분석하고, 프로모션과 결합한 VP 3개를 제안해요.</li>
+          <li>VP를 고르고 톤·매체를 정한 뒤 [카피 아이디어 뽑기].</li>
+          <li>마음에 드는 카피는 ★, 배너 시안으로 미리 볼 수 있어요.</li>
         </ol>
         <b>AI 사용 방법</b>
-        <p>버튼을 누르면 요청문이 복사되고 Claude·ChatGPT 채팅이 열려요. 보내고 받은 답(마지막 JSON 코드 블록)을 붙여 넣으면 돼요.</p>
+        <p>버튼을 누르면 요청문이 복사되고 Claude·ChatGPT 채팅이 열려요. 보내고 받은 답(마지막 JSON 코드 블록)을 붙여 넣으면 돼요. 프로모션 이미지를 채팅에 함께 첨부하면 더 정확해요.</p>
+        <b>저장</b>
+        <p>VP를 처음 만들면 자동으로 저장되고, 그 뒤로 바뀌는 내용도 자동으로 저장돼요. 이 브라우저에 보관돼요.</p>
       </div>
     </details>
   </div>
 </div>
 
 <main>
-<!-- LEFT: inputs -->
+<!-- LEFT: 프로모션 정보 -->
 <section>
   <div class="card">
-    <div class="step"><b>1</b><h2>브랜드 · 프로모션</h2></div>
+    <div class="step"><b>1</b><h2>프로모션 정보</h2><span class="sp"></span><button class="tlink" id="promoPasteBtn" type="button">시트에서 붙여넣기</button></div>
+    <div id="promoPasteBox" hidden>
+      <textarea id="promoPaste" spellcheck="false" placeholder="프로모션 스케줄 시트에서 행을 복사해 붙여 넣으세요&#10;(시작일 · 종료일 · 프로모션명 · 핵심 혜택/운영 내용 · 주요 제품 및 카테고리 · 콘텐츠 제작 분류)"></textarea>
+      <div class="row" style="margin-top:6px"><button class="btn sm" id="promoPasteGo" type="button">불러오기</button><button class="btn ghost sm" id="promoPasteCancel" type="button">닫기</button></div>
+      <div class="promo-sel" id="promoRows"></div>
+    </div>
     <div class="row">
-      <div><label class="f" style="margin-top:0">브랜드명 <em>*</em></label><input type="text" id="brand" placeholder="순면하루"></div>
-      <div><label class="f" style="margin-top:0">카테고리</label><input type="text" id="category" placeholder="생리대"></div>
+      <div><label class="f" style="margin-top:0">브랜드명 <em>*</em></label><input type="text" id="brand" placeholder="타임리스"></div>
+      <div><label class="f" style="margin-top:0">카테고리</label><input type="text" id="category" placeholder="여행가방"></div>
     </div>
-
-    <div class="promo">
-      <div class="promo-h"><span class="ph">프로모션 · 기획전 <em>*</em></span><span class="lab-note">고른 기획전의 혜택·대상 제품이 USP가 돼요</span></div>
-      <div class="promo-sel" id="promoSel" role="radiogroup" aria-label="이번에 만들 기획전"></div>
-      <div id="promoList"></div>
-      <div class="promo-acts">
-        <button class="add" id="promoAdd" type="button">+ 프로모션 추가</button>
-        <button class="add" id="promoPasteBtn" type="button">시트에서 붙여넣기</button>
-      </div>
-      <div id="promoPasteBox" hidden>
-        <textarea id="promoPaste" spellcheck="false" placeholder="프로모션 스케줄 시트에서 행을 복사해 붙여 넣으세요&#10;(시작일 · 종료일 · 프로모션명 · 핵심 혜택/운영 내용 · 주요 제품 및 카테고리 · 콘텐츠 제작 분류 순서)"></textarea>
-        <div class="row" style="margin-top:6px"><button class="btn sm" id="promoPasteGo" type="button">불러오기</button><button class="btn ghost sm" id="promoPasteCancel" type="button">닫기</button></div>
-      </div>
-    </div>
+    <label class="f">프로모션명 <em>*</em></label>
+    <input type="text" id="pName" placeholder="홀리데이 세일">
+    <label class="f">할인 기간</label>
+    <div class="row"><input type="date" id="pStart" aria-label="시작일"><input type="date" id="pEnd" aria-label="종료일"></div>
+    <label class="f">주요 스킴 <em>*</em> <span class="lab-note">할인율 · 적립 · 사은품 · 조건</span></label>
+    <textarea id="pScheme" rows="3" placeholder="최대 65% 할인 / 2개 이상 구매 시 추가 10% / 구매 고객 파우치 증정"></textarea>
+    <label class="f">주요 제품명</label>
+    <input type="text" id="pProducts" placeholder="바퀴교체 캐리어, 메탈릭 컬렉션">
+    <label class="f">프로모션 링크</label>
+    <input type="text" id="pLink" placeholder="https://…">
+    <label class="f">이미지 에셋 <span class="lab-note">배너 시안에 쓰여요 · 이 브라우저에 저장</span></label>
+    <div class="assets" id="assets"></div>
+    <label class="assetadd"><input type="file" id="assetFile" accept="image/*" multiple hidden>+ 이미지 올리기</label>
 
     <details class="more" id="brandMore">
-      <summary>브랜드 정보 더하기 (선택) — URL 분석 · 소개 · 필수 표기</summary>
+      <summary>브랜드 정보 더하기 (선택) — URL 분석 · 소개 · 강점 · 타겟</summary>
       <label class="f">브랜드 웹사이트 · 상품 상세페이지 URL</label>
       <textarea id="urls" class="urls" rows="2" placeholder="한 줄에 하나"></textarea>
       <button class="btn ghost" id="analyzeUrl" style="width:100%;margin-top:8px">URL로 브랜드 분석</button>
       <div class="aibox" id="urlStatus" hidden></div>
       <div class="err" id="errUrl" hidden></div>
-      <div class="hint">브랜드 소개를 채우고, 원하면 브랜드 강점을 힌트에 더할 수 있어요.</div>
       <label class="f">브랜드 소개</label>
-      <textarea id="about" placeholder="브랜드 철학, 제품 특징, 가격대, 판매 채널"></textarea>
+      <textarea id="about" placeholder="브랜드 철학, 대표 제품, 가격대, 판매 채널"></textarea>
+      <label class="f">브랜드 강점 <span class="lab-note">VP의 보조 근거로 쓰여요 · 한 줄에 하나</span></label>
+      <textarea id="strengths" placeholder="폴리카보네이트 쉘로 가벼움&#10;바퀴 무상 교체 3년"></textarea>
+      <label class="f">타겟 힌트 <span class="lab-note">비우면 AI가 정해요</span></label>
+      <input type="text" id="hintTarget" placeholder="연말 해외여행을 앞둔 2030 직장인">
       <label class="f">필수 표기 / 금지 표현</label>
       <input type="text" id="rules" placeholder="'최고·1위' 등 최상급 표현 금지">
     </details>
 
-    <details class="more" id="hints">
-      <summary>AI에게 힌트 주기 (선택) — 타겟 · 꼭 넣을 강점 · 사야 하는 이유</summary>
-      <div class="hint">비워 두면 AI가 프로모션을 보고 알아서 정해요. 적어 두면 그걸 우선해요.</div>
-    <label class="f">타겟</label>
-    <div class="demo">
-      <div class="seg" id="gender"><span class="lb">성별</span><button data-v="여성">여성</button><button data-v="남성">남성</button><button data-v="">전체</button></div>
-      <div class="seg" id="ages"><span class="lb">연령</span><button data-v="10">10대</button><button data-v="20">20대</button><button data-v="30">30대</button><button data-v="40">40대</button><button data-v="50">50대</button><button data-v="60">60대+</button></div>
-      <div class="demokw">데모 타겟 키워드 <b id="demoKw">성별·연령을 선택하세요</b></div>
-      <input type="text" id="target" placeholder="설명 (선택) — 예: 패션에 관심 많은 직장인">
-    </div>
-
-    <div class="usp-h"><label class="f">꼭 넣을 강점 <span class="lab-note">브랜드·제품 강점 (프로모션 혜택은 자동 반영)</span></label><button class="tlink" id="uspFromPromo" type="button" hidden>프로모션으로 다시 채우기</button></div>
-    <div class="lihead"><span class="h-no">번호</span><span class="h-k">키워드 → 설명 순</span><span class="h-x"></span></div>
-    <div class="list" id="uspList"></div>
-    <button class="add" data-add="usp">+ 강점 추가</button>
-
-    <label class="f">사야 하는 이유 <span class="lab-note">고객이 지금 사려는 상황·고민</span></label>
-    <button class="btn ghost research" id="researchPP" hidden>소비자 조사로 Pain Point 찾기</button>
-    <div class="aibox" id="ppStatus" hidden></div>
-    <div class="err" id="errPP" hidden></div>
-    <div class="list" id="ppList"></div>
-    <button class="add" data-add="pp">+ 이유 추가</button>
-    </details>
-
-    <button class="btn wide" id="genVP" style="width:100%;margin-top:18px">VP 만들기</button>
+    <button class="btn wide" id="genVP" style="width:100%;margin-top:18px">VP 3개 제안받기</button>
     <div class="err" id="err1" hidden></div>
-    <div class="subact"><button class="tlink" id="sample" type="button">예시로 채워 보기</button></div>
+    <div class="subact"><button class="tlink" id="sample" type="button">예시로 채워 보기</button><button class="tlink" id="newWork" type="button">새로 시작</button></div>
   </div>
 </section>
 
-<!-- RIGHT: output -->
+<!-- RIGHT: VP · 카피 -->
 <section>
   <div class="card">
-    <div class="step"><b>2</b><h2>VP</h2><span class="sp"></span><button class="tlink" id="regenTop" hidden>전체 다시 제안</button></div>
-    <div id="vpOut"><div class="empty">브랜드명과 프로모션을 고르고 <b>VP 만들기</b>를 누르면 여기에 나와요.</div></div>
-    <div class="tonebox" id="toneBox" hidden>
-      <div class="lbl">카피 톤</div>
-      <div class="tones" id="tones"></div>
-    </div>
-    <div class="bar" id="vpBar" hidden>
-      <button class="btn wide" id="genCopy">VP를 골라 주세요</button>
-      <button class="btn ghost" id="regenVP" hidden>전체 다시 제안</button>
-    </div>
+    <div class="step"><b>2</b><h2>VP 제안</h2><span class="sp"></span><button class="tlink" id="regenTop" hidden>다시 제안</button></div>
+    <div id="vpOut"><div class="empty">프로모션 정보를 채우고 <b>VP 3개 제안받기</b>를 누르면 여기에 나와요.</div></div>
     <div class="err" id="err2" hidden></div>
+  </div>
+
+  <div class="card" id="copyCfg" hidden>
+    <div class="step"><b>3</b><h2>카피 아이디어</h2></div>
+    <div class="lbl2">톤</div>
+    <div class="tones" id="tones"></div>
+    <div class="lbl2">매체 <span class="lab-note">여러 개 고를 수 있어요 · 매체마다 길이·말투를 맞춰요</span></div>
+    <div class="tones" id="media"></div>
+    <div class="hint" id="mediaHint"></div>
+    <button class="btn wide" id="genCopy" style="width:100%;margin-top:14px">VP를 골라 주세요</button>
+    <div class="err" id="err3" hidden></div>
   </div>
 
   <div class="card" id="copyCard" hidden>
     <div class="sechead">
-      <div class="step" style="margin:0"><b>3</b><h2>카피</h2></div><span class="sp"></span>
+      <div class="step" style="margin:0"><b>4</b><h2>카피 보드</h2></div><span class="sp"></span>
       <button class="tlink" id="starOnly">☆ 후보만</button>
       <button class="tlink" id="copyAll">복사</button>
       <button class="tlink" id="csv">CSV</button>
@@ -595,20 +628,21 @@ main>section{min-width:0}
 </main>
 </div>
 
+
 <section class="mgr" id="viewBrands" hidden>
   <div class="mgr-top">
-    <h2>브랜드 관리</h2><span class="hint" id="mgrCount"></span>
+    <h2>저장 목록</h2><span class="hint" id="mgrCount"></span>
     <span class="sp"></span>
-    <input type="text" id="mgrSearch" placeholder="브랜드·카테고리 검색">
-    <button class="btn sm" id="mgrNew">+ 새 브랜드</button>
+    <input type="text" id="mgrSearch" placeholder="브랜드·프로모션 검색">
+    <button class="btn sm" id="mgrNew">+ 새 작업</button>
     <button class="btn ghost sm" id="mgrExport">내보내기</button>
     <button class="btn ghost sm" id="mgrImport">가져오기</button>
     <input type="file" id="mgrFile" accept=".json,application/json" hidden>
   </div>
   <div class="bgrid" id="mgrGrid"></div>
-  <div class="mgr-note">브랜드는 이 브라우저에만 저장돼요. 다른 PC·팀원과 쓰려면 <b>내보내기</b>로 받은 JSON 파일을 상대 브라우저에서 <b>가져오기</b> 하세요 (같은 이름은 덮어쓰기 전에 확인해요).</div>
+  <div class="mgr-note">작업(브랜드 · 프로모션)은 이 브라우저에 자동 저장돼요. 다른 PC·팀원과 쓰려면 <b>내보내기</b>로 받은 JSON 파일을 상대 브라우저에서 <b>가져오기</b> 하세요. 이미지 파일은 내보내기에 포함되지 않아요.</div>
 </section>
-<footer>입력값은 페이지에 들어올 때마다 비워져요. 저장한 브랜드는 이 브라우저에 보관되며 '브랜드 관리'에서 불러올 수 있어요. 생성된 카피는 초안이므로 광고 심의 기준(최상급·효능 표현 등)을 꼭 확인한 뒤 사용하세요.</footer>
+<footer>작업은 이 브라우저에 자동 저장되고 '저장 목록'에서 다시 열 수 있어요. 생성된 VP·카피는 아이디어 초안이므로 광고 심의 기준(최상급·효능 표현 등)을 꼭 확인한 뒤 사용하세요.</footer>
 </div>
 <div class="toast" id="toast"></div>
 <div class="ho" id="mk" hidden role="dialog" aria-modal="true" aria-labelledby="mkTitle">
@@ -621,9 +655,10 @@ main>section{min-width:0}
         <label class="f" style="margin-top:0">카피</label>
         <div class="mk-nav"><button id="mkPrev" aria-label="이전 카피">◀</button><span id="mkNo">01/10</span><button id="mkNext" aria-label="다음 카피">▶</button></div>
         <div class="mk-cur" id="mkCur"></div>
-        <label class="f" for="mkFile">이미지 (상품 사진 또는 AI로 만든 배경)</label>
+        <label class="f">이미지 <span class="lab-note">올려 둔 에셋에서 고르기</span></label>
+        <div class="mkassets" id="mkAssets"></div>
         <div class="row"><input type="file" id="mkFile" accept="image/*"><button class="btn ghost sm" id="mkNoImg" style="flex:0 0 auto">빼기</button></div>
-        <div class="hint">이미지는 이 화면에서만 쓰고 저장하지 않아요. 없으면 브랜드 색으로 만들어요.</div>
+        <div class="hint">이 시안에만 쓸 이미지를 따로 올릴 수도 있어요. 없으면 브랜드 색으로 만들어요.</div>
         <label class="f">레이아웃</label>
         <div class="seg2" id="mkLayout"><button data-v="full">풀 이미지</button><button data-v="top">상단 카피</button><button data-v="card">컬러 카드</button></div>
         <label class="f">비율</label>
@@ -635,7 +670,7 @@ main>section{min-width:0}
         <div class="ho-btns" style="margin-top:8px"><button class="btn ghost" id="mkCopyP">프롬프트 복사</button><button class="btn ghost" id="mkOpenGpt">ChatGPT에서 이미지 만들기</button></div>
       </div>
     </div>
-    <div class="ho-foot"><button class="btn" id="mkPng">이 시안 PNG 받기</button><button class="btn ghost" id="mkZip">이 VP 10장 한 번에 받기 (ZIP)</button><button class="btn ghost" id="mkClose">닫기</button></div>
+    <div class="ho-foot"><button class="btn" id="mkPng">이 시안 PNG 받기</button><button class="btn ghost" id="mkZip">이 세트 한 번에 받기 (ZIP)</button><button class="btn ghost" id="mkClose">닫기</button></div>
   </div>
 </div>
 <div class="ho" id="ho" hidden role="dialog" aria-modal="true" aria-labelledby="hoTitle">
@@ -681,98 +716,146 @@ main>section{min-width:0}
 <script>
 (()=>{
 const $=s=>document.querySelector(s);
-const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),1600)};
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),1800)};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const MAIN_MAX=15, SUB_MAX=20;
-
-let vps=[]; let picked=new Set(); let sets=[]; let vpSeq=0; let boardTab='all'; let starOnly=false; let pairSeed={}; let pairHist={}; let pairRound={};
-
 const tag=x=>'#'+String(x).replace(/[\s·,./]+/g,'');
+const MAIN_MAX=15, SUB_MAX=20, MAX_REFRESH=10;
 
-/* ---------- list inputs (keyword first, no auto-fill) ---------- */
-function rowHTML(kind){
-  const ph=kind==='usp'?['키워드 예: 유기농 순면','설명 예: 100% 유기농 순면 커버로 자극 최소화']:['키워드 예: 피부 트러블','설명 예: 오래 착용하면 생기는 피부 트러블'];
-  const lead=kind==='usp'?'<span class="no"></span>':'<select class="match" title="매칭 USP"></select><span class="pno"></span>';
-  return `${lead}<input type="text" class="kw" placeholder="${ph[0]}"><input type="text" class="tx" placeholder="${ph[1]}"><button class="x" title="삭제">×</button><div class="ev" hidden></div>`;
-}
-function addItem(kind,t='',k='',u,src=''){
-  const wrap=$(kind==='usp'?'#uspList':'#ppList');
-  const d=document.createElement('div');d.className='li';d.innerHTML=rowHTML(kind);
-  d.querySelector('.kw').value=k;d.querySelector('.tx').value=t;
-  d.dataset.src=src||'';const ev=d.querySelector('.ev');if(src){ev.innerHTML='근거 · '+srcHTML(src);ev.hidden=false}
-  if(kind==='pp'){const n=wrap.children.length;d.dataset.u=(u!=null?u:n);}
-  /* 프로모션에서 자동으로 온 USP를 직접 고치면 '직접 입력'으로 바뀌어, 프로모션을 바꿔도 덮어쓰지 않는다 */
-  if(kind==='usp')['.kw','.tx'].forEach(s=>d.querySelector(s).addEventListener('input',()=>{if((d.dataset.src||'').startsWith('프로모션')){d.dataset.src='';ev.hidden=true;ev.innerHTML=''}}));
-  d.querySelector('.x').onclick=()=>{if(wrap.children.length>1)d.remove();else{d.querySelector('.kw').value='';d.querySelector('.tx').value=''}renumber();saveDraft()};
-  wrap.appendChild(d);renumber();
-}
-function renumber(){
-  const ur=[...document.querySelectorAll('#uspList .li')];
-  ur.forEach((r,i)=>r.querySelector('.no').textContent='USP '+(i+1));
-  const nU=Math.max(ur.length,1);
-  [...document.querySelectorAll('#ppList .li')].forEach((r,i)=>{
-    const sel=r.querySelector('.match');let u=Math.min(+r.dataset.u||0,nU-1);r.dataset.u=u;
-    sel.innerHTML=ur.map((_,j)=>`<option value="${j}">USP ${j+1}</option>`).join('')||'<option value="0">USP 1</option>';
-    sel.value=String(u);
-    sel.onchange=()=>{r.dataset.u=sel.value;renumber();saveDraft()};
-    r.querySelector('.pno').textContent=`${u+1}-${i+1}`;
-  });
-}
-document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>addItem(b.dataset.add));
-const usps=()=>[...document.querySelectorAll('#uspList .li')].map(r=>({k:r.querySelector('.kw').value.trim(),t:r.querySelector('.tx').value.trim(),src:r.dataset.src||''}));
-const pps=()=>[...document.querySelectorAll('#ppList .li')].map((r,i)=>({k:r.querySelector('.kw').value.trim(),t:r.querySelector('.tx').value.trim(),u:+r.dataset.u,no:i+1,src:r.dataset.src||''}));
+/* ---------- 상태 ---------- */
+let vps=[],picked=new Set(),sets=[],vpSeq=0,boardTab='all',starOnly=false,vpHist=[],vpRound=0,analysis=null;
+let media=new Set(['공통']);let assets=[]; // assets: [{id,name}] — 파일 본문은 IndexedDB
 
-/* ---------- demo target ---------- */
-let demo={g:null,ages:[]};
-function demoKw(){
-  const a=[...demo.ages].map(Number).sort((x,y)=>x-y);let age='';
-  const lab=n=>n===60?'60대+':n+'대';
-  if(a.length===6) age='전 연령';
-  else if(a.length===1) age=lab(a[0]);
-  else if(a.length>1){
-    const cons=a.every((v,i)=>!i||v-a[i-1]===10);
-    if(cons&&a.length===2&&a[1]!==60) age=`${a[0]}${a[1]}`;
-    else if(cons) age=`${a[0]}~${lab(a[a.length-1])}`;
-    else age=a.map(lab).join('·');
+/* 매체별 카피 규칙 (길이는 내부 권장값) */
+const MEDIA={
+  '공통':{main:15,sub:20,n:8,rule:'디스플레이 배너 공통. 메인 15자·서브 20자 이내.'},
+  '메타':{main:25,sub:45,n:6,rule:'메타(페이스북·인스타그램) 피드·릴스. 메인=광고 헤드라인(25자 이내), 서브=본문 첫 줄(45자 이내 — 피드에서 잘리기 전에 핵심을 전달). 스크롤을 멈추게 하는 첫 문장, 이모지는 0~1개.'},
+  '구글':{main:15,sub:45,n:6,rule:'구글 검색·디맨드젠 반응형 광고. 메인=헤드라인(한글 15자 이내 = 30바이트), 서브=설명(한글 45자 이내 = 90바이트). 헤드라인끼리 섞여 노출되므로 각 헤드라인이 혼자 읽혀도 말이 되게, 키워드·혜택·행동 유도를 나눠 담는다.'},
+  '네이버 검색':{main:15,sub:45,n:6,rule:'네이버 파워링크. 메인=제목(15자 이내, 브랜드명이나 핵심 검색 키워드 포함), 서브=설명(45자 이내, 혜택·기간·차별점). 최상급·과장·타사 비교 표현과 특수문자 남용은 검수에서 막히므로 쓰지 않는다.'},
+  '네이버 GFA':{main:20,sub:30,n:6,rule:'네이버 성과형 디스플레이(GFA) 피드·배너. 메인 20자·서브 30자 이내 권장. 네이버 메인·스마트스토어 맥락에서 혜택과 기간을 분명히.'}
+};
+const MEDIA_ORDER=Object.keys(MEDIA);
+const spec=m=>MEDIA[m]||MEDIA['공통'];
+
+/* ---------- 이미지 에셋 (IndexedDB · 안 되면 이 화면 메모리) ---------- */
+const IDB=(()=>{let p=null;
+  const open=()=>p||(p=new Promise((res,rej)=>{try{const r=indexedDB.open('ccs_assets',1);r.onupgradeneeded=()=>r.result.createObjectStore('a');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
+  const run=async(mode,fn)=>{const db=await open();return new Promise((res,rej)=>{const t=db.transaction('a',mode);const q=fn(t.objectStore('a'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})};
+  return {put:(id,v)=>run('readwrite',s=>s.put(v,id)),get:id=>run('readonly',s=>s.get(id)),del:id=>run('readwrite',s=>s.delete(id))}})();
+const memBlobs={},aUrl={};
+async function assetSrc(id){
+  if(aUrl[id])return aUrl[id];
+  let blob=memBlobs[id];if(!blob){try{const v=await IDB.get(id);blob=v&&v.blob}catch(e){}}
+  return blob?(aUrl[id]=URL.createObjectURL(blob)):'';
+}
+function loadImg(id){return assetSrc(id).then(src=>src?new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src}):null)}
+function renderAssets(){
+  $('#assets').innerHTML=assets.map((a,i)=>`<div class="asset" data-i="${i}"><img alt="${esc(a.name)}"><span class="nm">${esc(a.name)}</span><button type="button" class="x" aria-label="이미지 빼기">×</button></div>`).join('');
+  document.querySelectorAll('#assets .asset').forEach(el=>{const a=assets[+el.dataset.i];
+    assetSrc(a.id).then(s=>{if(s)el.querySelector('img').src=s;else el.querySelector('.nm').textContent='(이 브라우저에 없는 이미지) '+a.name});
+    el.querySelector('.x').onclick=()=>removeAsset(+el.dataset.i)});
+}
+async function addAssets(files){
+  let n=0,mem=0;
+  for(const f of files){
+    if(!/^image\//.test(f.type)){toast(`${f.name}: 이미지 파일만 올릴 수 있어요`);continue}
+    if(f.size>10*1024*1024){toast(`${f.name}: 10MB 이하만 올릴 수 있어요`);continue}
+    const id='a'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+    try{await IDB.put(id,{blob:f,name:f.name,type:f.type})}catch(e){memBlobs[id]=f;mem++}
+    assets.push({id,name:f.name});n++;
   }
-  const g=demo.g||'';
-  return [age,g].filter(Boolean).join(' ')||(demo.g===''&&!age?'전체':'');
+  renderAssets();changed();
+  if(mem)toast('이 브라우저는 이미지를 저장할 수 없어서, 이번 화면에서만 쓸 수 있어요');else if(n)toast(`이미지 ${n}개를 올렸어요`);
 }
-function renderDemo(){
-  document.querySelectorAll('#gender button').forEach(b=>b.classList.toggle('on',demo.g!==null&&b.dataset.v===demo.g));
-  document.querySelectorAll('#ages button').forEach(b=>b.classList.toggle('on',demo.ages.includes(b.dataset.v)));
-  $('#demoKw').textContent=demoKw()||'성별·연령을 선택하세요';
+function removeAsset(i){
+  const a=assets[i];if(!a)return;assets.splice(i,1);renderAssets();changed();
+  const used=Object.entries(getBrands()).some(([k,r])=>k!==editing&&(r.assets||[]).some(x=>x.id===a.id));
+  if(!used){IDB.del(a.id).catch(()=>{});delete memBlobs[a.id];if(aUrl[a.id]){URL.revokeObjectURL(aUrl[a.id]);delete aUrl[a.id]}}
 }
-document.querySelectorAll('#gender button').forEach(b=>b.onclick=()=>{demo.g=b.dataset.v;renderDemo();saveDraft()});
-document.querySelectorAll('#ages button').forEach(b=>b.onclick=()=>{const v=b.dataset.v;demo.ages=demo.ages.includes(v)?demo.ages.filter(x=>x!==v):[...demo.ages,v];renderDemo();saveDraft()});
-function saveDraft(){markDirty()}
+$('#assetFile').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)addAssets(fs)};
 
+/* ---------- 폼 ---------- */
+const F=['brand','category','about','rules','urls','strengths','hintTarget'];
+const P=[['name','pName'],['start','pStart'],['end','pEnd'],['scheme','pScheme'],['products','pProducts'],['link','pLink']];
 function getForm(){
-  return {brand:$('#brand').value.trim(),urls:$('#urls').value.trim(),category:$('#category').value.trim(),tone:tone,about:$('#about').value.trim(),rules:$('#rules').value.trim(),
-    usps:usps(),demo:{g:demo.g,ages:[...demo.ages]},targetKw:demoKw(),target:$('#target').value.trim(),pps:pps(),
-    promos:promos.map(({_open,...p})=>p),promoSel};
+  const f={v:3,tone,media:[...media],assets:assets.map(a=>({...a})),promo:{}};
+  F.forEach(k=>f[k]=$('#'+k).value.trim());P.forEach(([k,id])=>f.promo[k]=$('#'+id).value.trim());
+  return f;
 }
-/* ---------- 프로모션 · 기획전 ---------- */
-let promos=[];let promoSel=-1; // -1 = 상시(프로모션 없음)
-const PROMO_F=[['start','시작일','date'],['end','종료일','date'],['name','프로모션명','text','네이버 홀리데이+세일'],['benefit','핵심 혜택 · 운영 내용','area','최대 65% 할인 / 기획전 페이지로 유입 집중'],['products','주요 제품 · 카테고리','text','캐리어 모음전 / 메탈릭'],['content','콘텐츠 제작 분류','text','GFA 소재 4개 / 메타 이미지 3개'],['link','행사장 링크','text','https://…']];
-const promoLabel=p=>`${p.name||'이름 없는 프로모션'}${p.start||p.end?` · ${(p.start||'').slice(5).replace('-','/')}~${(p.end||'').slice(5).replace('-','/')}`:''}`;
-function renderPromos(){
-  if(promoSel>=promos.length)promoSel=-1;
-  $('#promoSel').innerHTML=`<button type="button" role="radio" data-i="-1" class="${promoSel<0?'on':''}" aria-checked="${promoSel<0}">상시 (프로모션 없음)</button>`+
-    promos.map((p,i)=>`<button type="button" role="radio" data-i="${i}" class="${promoSel===i?'on':''}" aria-checked="${promoSel===i}">${esc(promoLabel(p))}</button>`).join('');
-  document.querySelectorAll('#promoSel button').forEach(b=>b.onclick=()=>{promoSel=+b.dataset.i;renderPromos();markDirty();syncPromoUsp()});
-  $('#promoList').innerHTML=promos.map((p,i)=>`<details class="pitem" data-i="${i}" ${p._open?'open':''}><summary><span class="pn2">${esc(promoLabel(p))}</span><button type="button" class="x" data-del="${i}" aria-label="프로모션 삭제">×</button></summary>
-    <div class="pgrid">${PROMO_F.map(([k,l,t,ph])=>`<label class="${t==='area'||k==='link'||k==='name'?'wide':''}"><span>${l}</span>${t==='area'?`<textarea data-k="${k}" rows="2" placeholder="${esc(ph||'')}">${esc(p[k]||'')}</textarea>`:`<input type="${t==='date'?'date':'text'}" data-k="${k}" value="${esc(p[k]||'')}" placeholder="${esc(ph||'')}">`}</label>`).join('')}</div></details>`).join('');
-  document.querySelectorAll('#promoList .pitem').forEach(d=>{const p=promos[+d.dataset.i];
-    d.ontoggle=()=>{p._open=d.open};
-    d.querySelectorAll('[data-k]').forEach(el=>el.oninput=()=>{p[el.dataset.k]=el.value.trim();d.querySelector('.pn2').textContent=promoLabel(p);
-      const s=document.querySelector(`#promoSel button[data-i="${d.dataset.i}"]`);if(s)s.textContent=promoLabel(p);markDirty()});
-    d.querySelectorAll('[data-k]').forEach(el=>el.onchange=()=>{if(+d.dataset.i===promoSel)syncPromoUsp()})});
-  document.querySelectorAll('#promoList [data-del]').forEach(b=>b.onclick=e=>{e.preventDefault();const i=+b.dataset.del;
-    if(!confirm(`'${promoLabel(promos[i])}' 프로모션을 지울까요?`))return;promos.splice(i,1);if(promoSel===i)promoSel=-1;else if(promoSel>i)promoSel--;renderPromos();markDirty()});
+/* 예전 형식(USP·P.P·프로모션 목록)도 읽는다 — 저장된 데이터는 지우지 않는다 */
+function setForm(f){
+  f=f||{};
+  const old=(f.promos||[])[f.promoSel>=0?f.promoSel:0]||{};
+  const p=f.promo||{name:old.name,start:old.start,end:old.end,scheme:old.benefit,products:old.products,link:old.link};
+  F.forEach(k=>$('#'+k).value=f[k]||'');
+  if(!f.strengths&&(f.usps||[]).length)$('#strengths').value=f.usps.filter(u=>u&&(u.k||u.t)).map(u=>[u.k,u.t].filter(Boolean).join(' — ')).join('\n');
+  if(!f.hintTarget&&(f.targetKw||f.target))$('#hintTarget').value=[f.targetKw,f.target].filter(Boolean).join(' ');
+  P.forEach(([k,id])=>$('#'+id).value=p[k]||'');
+  tone=TONES[f.tone]?f.tone:'친근';renderTones();
+  media=new Set((f.media||[]).filter(m=>MEDIA[m]));if(!media.size)media.add('공통');renderMedia();
+  assets=(f.assets||[]).map(a=>({...a}));renderAssets();
+  $('#urlStatus').hidden=true;$('#errUrl').hidden=true;$('#promoPasteBox').hidden=true;
+  $('#brandMore').open=!!(f.about||f.strengths||f.hintTarget||f.urls||(f.usps||[]).length);
 }
-/* 구글 시트에서 복사한 행(탭 구분, 여러 줄 셀은 따옴표) → 프로모션 */
+const promoOf=f=>f.promo||{};
+function promoText(f){
+  const p=promoOf(f);
+  const days=p.start&&p.end?Math.round((new Date(p.end)-new Date(p.start))/864e5)+1:0;
+  return `\n\n[이번 프로모션]\n- 프로모션명: ${p.name||'-'}\n- 기간: ${p.start||'?'} ~ ${p.end||'?'}${days>0?` (${days}일)`:''}\n- 주요 스킴(혜택·조건): ${p.scheme||'-'}\n- 주요 제품: ${p.products||'-'}`+
+    (p.link?`\n- 프로모션 링크: ${p.link} (열어 볼 수 있으면 혜택·대상 제품·조건을 확인)`:'')+
+    ((f.assets||[]).length?`\n- 이미지 에셋: ${f.assets.map(a=>a.name).join(', ')} (채팅에 첨부돼 있으면 제품·무드를 참고)`:'');
+}
+const brandText=f=>`브랜드: ${f.brand}\n카테고리: ${f.category||'-'}\n브랜드 소개: ${f.about||'-'}\n브랜드 강점(보조 근거): ${f.strengths?'\n'+f.strengths.split('\n').filter(Boolean).map(s=>'  - '+s).join('\n'):'-'}\n필수 표기/금지 표현: ${f.rules||'-'}`;
+
+/* ---------- 저장 (한 작업 = 브랜드 · 프로모션) ---------- */
+const getBrands=()=>LS.get('ccs_brands',{});
+let editing=LS.get('ccs_editing','')||'';let dirty=false;
+const workKey=f=>`${f.brand} · ${(f.promo||{}).name||'프로모션'}`;
+function setEditing(n){editing=n||'';LS.set('ccs_editing',editing);dirty=false;renderEditing()}
+function renderEditing(){
+  $('#editing').classList.toggle('dirty',!editing&&dirty);
+  $('#editTxt').innerHTML=editing?`<b>${esc(editing)}</b>`:'새 작업';
+  $('#editSt').textContent=editing?'자동 저장 중':(dirty?'VP를 만들면 자동 저장돼요':'');
+}
+function refreshBrands(){
+  const b=getBrands();const keys=Object.keys(b).sort((x,y)=>(b[y].updatedAt||'').localeCompare(b[x].updatedAt||''));
+  $('#brandList').innerHTML='<option value="">+ 새 작업</option>'+keys.map(k=>`<option value="${esc(k)}" ${k===editing?'selected':''}>${esc(k)}</option>`).join('');
+  $('#brandCnt').textContent=keys.length;
+  if(!$('#viewBrands').hidden)renderMgr();
+}
+function outState(){
+  return {v:3,analysis,vps,picked:[...picked],sets:sets.map(s=>({vp:s.vp,media:s.media,tone:s.tone,copies:s.copies,visual:s.visual})),vpSeq,vpHist,vpRound,mock,savedAt:new Date().toISOString()};
+}
+function writeRecord(key,keepCreated){
+  const b=getBrands();const now=new Date().toISOString();const prev=b[key]||{};
+  b[key]={...prev,...getForm(),out:outState(),createdAt:prev.createdAt||keepCreated||now,updatedAt:now};
+  if(!LS.set('ccs_brands',b)){toast('저장 공간이 가득 찼어요 — 저장 목록에서 안 쓰는 작업을 지워 주세요');return false}
+  return true;
+}
+function saveWork(auto){
+  const f=getForm();if(!f.brand){if(!auto){toast('브랜드명을 입력하세요');$('#brand').focus()}return false}
+  let key=editing;
+  if(!key){key=workKey(f);const b=getBrands();if(b[key]){let i=2;while(b[`${key} (${i})`])i++;key=`${key} (${i})`}}
+  if(!writeRecord(key))return false;
+  setEditing(key);refreshBrands();if(!auto)toast('저장했어요');return true;
+}
+let _pt=0;
+function persistNow(){clearTimeout(_pt);_pt=0;if(editing&&getBrands()[editing])writeRecord(editing)}
+const persistSoon=()=>{clearTimeout(_pt);_pt=setTimeout(persistNow,600)};
+function changed(){if(editing)persistSoon();else{dirty=true;renderEditing()}}
+const saveDraft=changed;
+function loadWork(k){
+  if(!editing&&(vps.length||sets.length)&&!confirm('아직 저장하지 않은 결과가 있어요. 그래도 불러올까요?')){refreshBrands();return false}
+  if(_pt)persistNow();
+  const b=getBrands();setForm(k?b[k]:{});setEditing(k&&b[k]?k:'');resetOut();if(k&&b[k])restoreOut(b[k].out);refreshBrands();return true;
+}
+$('#brandList').onchange=e=>loadWork(e.target.value);
+$('#saveBrand').onclick=()=>saveWork(false);
+$('#newWork').onclick=()=>{if(loadWork('')){window.scrollTo(0,0);$('#brand').focus()}};
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='s'&&!$('#viewStudio').hidden){e.preventDefault();saveWork(false)}});
+document.addEventListener('input',e=>{if(e.target.closest('#viewStudio main section:first-child')&&e.target.id!=='promoPaste')changed()});
+
+/* ---------- 시트에서 붙여넣기 ---------- */
 function parseSheet(text){
   const rows=[];let row=[],cell='',q=false;const s=String(text).replace(/\r\n?/g,'\n');
   for(let i=0;i<s.length;i++){const ch=s[i];
@@ -783,183 +866,19 @@ function parseSheet(text){
   return rows.map(r=>r.map(c=>c.trim())).filter(r=>r.some(Boolean)&&!/시작일|프로모션명/.test(r.join(' ')))
     .map(r=>{const all=r.join(' ');const url=(all.match(/https?:\/\/[^\s)]+/)||[''])[0];
       const clean=v=>String(v||'').replace(/\(?\s*행사장\s*링크\s*:?\s*https?:\/\/[^\s)]+\s*\)?/g,'').replace(/https?:\/\/[^\s)]+/g,'').replace(/\s*\n\s*/g,' / ').replace(/\s{2,}/g,' ').replace(/^[\s\/·,]+|[\s\/·,]+$/g,'').trim();
-      return {start:date(r[0]),end:date(r[1]),name:clean(r[2]),benefit:clean(r[3]),products:clean(r[4]),content:clean(r[5]),link:url}})
-    .filter(p=>p.name||p.benefit);
+      return {start:date(r[0]),end:date(r[1]),name:clean(r[2]),scheme:clean(r[3]),products:clean(r[4]),content:clean(r[5]),link:url}})
+    .filter(p=>p.name||p.scheme);
 }
-/* 고른 프로모션 → USP 목록. 혜택은 한 줄에 하나씩, 대상 제품은 따로 */
-const PROMO_SRC='프로모션';
-function promoUsps(p){
-  if(!p)return [];
-  const per=p.start||p.end?`${(p.start||'').slice(5).replace('-','/')}~${(p.end||'').slice(5).replace('-','/')}`:'';
-  const head=[p.name,per].filter(Boolean).join(' · ');
-  const out=String(p.benefit||'').split(/\s*(?:\/|\n|·|;)\s*/).map(s=>s.trim()).filter(Boolean)
-    .map(b=>({k:b.length>24?b.slice(0,24)+'…':b,t:`${head} 혜택 — ${b}`,src:`${PROMO_SRC} · ${p.name||''}`}));
-  if(p.products)out.push({k:`대상: ${p.products.length>20?p.products.slice(0,20)+'…':p.products}`,t:`${head} 주요 제품·카테고리 — ${p.products}`,src:`${PROMO_SRC} · ${p.name||''}`});
-  if(!out.length&&p.name)out.push({k:p.name,t:head,src:`${PROMO_SRC} · ${p.name}`});
-  return out;
-}
-const uspIsAuto=()=>[...document.querySelectorAll('#uspList .li')].every(r=>(!r.querySelector('.kw').value.trim()&&!r.querySelector('.tx').value.trim())||(r.dataset.src||'').startsWith(PROMO_SRC));
-function fillUspFromPromo(){
-  const list=promoUsps(promoOf({promos,promoSel}));if(!list.length)return false;
-  $('#uspList').innerHTML='';list.forEach(u=>addItem('usp',u.t,u.k,undefined,u.src));renumber();markDirty();return true;
-}
-/* 프로모션을 고르거나 고치면, USP가 비었거나 프로모션에서 온 것뿐일 때만 자동으로 바꾼다 (직접 쓴 USP는 지키기) */
-function syncPromoUsp(){} // 프로모션 중심 화면에서는 혜택을 USP 칸에 옮기지 않고 AI 요청에 그대로 넣는다
-$('#uspFromPromo').onclick=()=>{
-  if(promoSel<0)return toast('먼저 프로모션을 골라 주세요');
-  if(!uspIsAuto()&&!confirm('직접 입력한 USP가 있어요. 고른 프로모션 기준으로 바꿀까요?'))return;
-  if(fillUspFromPromo())toast('USP를 프로모션 기준으로 채웠어요');else toast('이 프로모션에 혜택·대상 제품이 비어 있어요');
-};
-$('#promoAdd').onclick=()=>{promos.push({_open:true});promoSel=promos.length-1;renderPromos();markDirty()};
-$('#promoPasteBtn').onclick=()=>{$('#promoPasteBox').hidden=false;$('#promoPaste').focus()};
-$('#promoPasteCancel').onclick=()=>{$('#promoPasteBox').hidden=true;$('#promoPaste').value=''};
-$('#promoPasteGo').onclick=()=>{const list=parseSheet($('#promoPaste').value);
+function fillPromo(p){P.forEach(([k,id])=>{if(p[k]!=null)$('#'+id).value=p[k]});changed();toast(`'${p.name||'프로모션'}'을 채웠어요`)}
+$('#promoPasteBtn').onclick=()=>{const b=$('#promoPasteBox');b.hidden=!b.hidden;if(!b.hidden)$('#promoPaste').focus()};
+$('#promoPasteCancel').onclick=()=>{$('#promoPasteBox').hidden=true;$('#promoPaste').value='';$('#promoRows').innerHTML=''};
+$('#promoPasteGo').onclick=()=>{
+  const list=parseSheet($('#promoPaste').value);
   if(!list.length)return toast('읽을 수 있는 행이 없어요 — 시트에서 행 전체를 복사해 주세요');
-  promos.push(...list);if(promoSel<0)promoSel=promos.length-list.length;renderPromos();markDirty();syncPromoUsp();
-  $('#promoPasteBox').hidden=true;$('#promoPaste').value='';toast(`프로모션 ${list.length}개를 불러왔어요`)};
-/* AI 요청에 넣을 기획전 설명 (상시면 빈 문자열) */
-function promoOf(f){const ps=f.promos||[];return f.promoSel>=0?ps[f.promoSel]||null:null}
-function promoText(f){
-  const p=promoOf(f);if(!p)return '';
-  const days=p.start&&p.end?Math.round((new Date(p.end)-new Date(p.start))/864e5)+1:0;
-  return `\n\n[이번 소재의 기획전 — 이 기획전에 집행할 광고]\n- 프로모션명: ${p.name||'-'}\n- 기간: ${p.start||'?'} ~ ${p.end||'?'}${days?` (${days}일)`:''}\n- 핵심 혜택·운영 내용: ${p.benefit||'-'}\n- 주요 제품·카테고리: ${p.products||'-'}\n- 콘텐츠 제작 분류: ${p.content||'-'}${p.link?`\n- 행사장 링크: ${p.link} (열어 볼 수 있으면 혜택·대상 제품을 확인)`:''}`;
-}
-const norm=a=>(a||[]).map(x=>typeof x==='string'?{t:x,k:''}:x);
-function setForm(f){
-  $('#brand').value=f.brand||'';$('#urls').value=f.urls||'';$('#urlStatus').hidden=true;$('#ppStatus').hidden=true;$('#category').value=f.category||'';tone=TONES[f.tone]?f.tone:'친근';renderTones();$('#about').value=f.about||'';$('#rules').value=f.rules||'';
-  demo=f.demo?{g:f.demo.g??null,ages:[...(f.demo.ages||[])]}:{g:null,ages:[]};renderDemo();
-  $('#target').value=f.target||'';
-  $('#uspList').innerHTML='';const u=norm(f.usps);(u.length?u:[{t:'',k:''}]).forEach(v=>addItem('usp',v.t,v.k,undefined,v.src));
-  $('#ppList').innerHTML='';const p=norm(f.pps);(p.length?p:[{t:'',k:''}]).forEach((v,i)=>addItem('pp',v.t,v.k,v.u!=null?v.u:i,v.src));
-  promos=(f.promos||[]).map(x=>{const {_open,...r}=x;return r});promoSel=Number.isInteger(f.promoSel)?f.promoSel:-1;renderPromos();
-  $('#promoPasteBox').hidden=true;
-  renumber();
-}
-
-/* ---------- brand storage & management ---------- */
-const getBrands=()=>LS.get('ccs_brands',{});
-const putBrands=b=>{LS.set('ccs_brands',b);refreshBrands(editing)};
-let editing=LS.get('ccs_editing','')||'';let dirty=false;
-function setEditing(n){editing=n||'';LS.set('ccs_editing',editing);dirty=false;renderEditing()}
-function markDirty(){if(!dirty){dirty=true;renderEditing()}}
-function renderEditing(){
-  const el=$('#editing');if(!el)return;el.classList.toggle('dirty',dirty);
-  $('#editTxt').innerHTML=editing?`<b>${esc(editing)}</b> 수정 중`:'새 브랜드 작성 중';
-  $('#editSt').textContent=dirty?'저장 안 된 변경사항':(editing?'저장됨':'');
-  $('#saveBrand').textContent=editing?'변경사항 저장':'새 브랜드로 저장';$('#saveAsNew').hidden=!editing;
-}
-function refreshBrands(selName){
-  const b=getBrands();const s=$('#brandList');const names=Object.keys(b).sort((x,y)=>x.localeCompare(y,'ko'));
-  s.innerHTML='<option value="">+ 새 브랜드</option>'+names.map(n=>`<option ${n===selName?'selected':''}>${esc(n)}</option>`).join('');
-  $('#brandCnt').textContent=names.length;
-  if(!$('#viewBrands').hidden) renderMgr();
-}
-function loadBrand(n){
-  const unsaved=dirty||(!editing&&(vps.length||sets.length));
-  if(unsaved&&!confirm('저장하지 않은 변경사항(또는 아직 저장 안 한 VP·카피)이 있어요. 그래도 불러올까요?')){refreshBrands(editing);return false}
-  if(_pt)persistOut();const b=getBrands();setForm(n?b[n]:{});setEditing(n&&b[n]?n:'');refreshBrands(editing);resetOut();restoreOut(n&&b[n]?b[n].out:null);saveDraftOnly();return true;
-}
-/* 도출 결과(VP 후보·고른 VP·카피 보드·다시 제안 이력)를 브랜드에 함께 저장 */
-function outState(){
-  if(!vps.length&&!sets.length)return null;
-  const hist={};Object.entries(pairHist).forEach(([k,s])=>hist[k]=[...s]);
-  return {vps,picked:[...picked],sets:sets.map(s=>({vp:s.vp,tone:s.tone,promo:s.promo,copies:s.copies,visual:s.visual})),mock,vpSeq,promoTarget,pairHist:hist,pairRound,pairSeed,savedAt:new Date().toISOString()};
-}
-function restoreOut(o){
-  if(!o||(!(o.vps||[]).length&&!(o.sets||[]).length))return;
-  vps=o.vps||[];vpSeq=Math.max(o.vpSeq||0,...vps.map(v=>v.id||0),...(o.sets||[]).map(s=>(s.vp||{}).id||0));
-  picked=new Set(o.picked||[]);promoTarget=o.promoTarget||"";pairRound=o.pairRound||{};pairSeed=o.pairSeed||{};
-  pairHist={};Object.entries(o.pairHist||{}).forEach(([k,a])=>pairHist[k]=new Set(a));
-  sets=(o.sets||[]).filter(s=>s&&s.vp&&(s.copies||[]).length).map(s=>({vp:vps.find(v=>v.id===s.vp.id)||s.vp,tone:s.tone||'친근',promo:s.promo||'',copies:s.copies,visual:s.visual}));
-  if(o.mock)mock={...mock,...o.mock};
-  if(vps.length){renderVPs();syncRegen()}
-  renderBoard();
-}
-/* 저장된 브랜드를 수정 중이면 결과가 바뀔 때마다 그 브랜드에 바로 반영 (입력칸 변경은 [저장]을 눌러야 반영) */
-let _pt=0;
-function persistOut(){
-  clearTimeout(_pt);if(!editing)return;const b=getBrands();if(!b[editing])return;
-  b[editing].out=outState();LS.set('ccs_brands',b);
-}
-const persistSoon=()=>{clearTimeout(_pt);_pt=setTimeout(persistOut,500)};
-$('#brandList').onchange=e=>loadBrand(e.target.value);
-function saveBrand(asNew){
-  const f=getForm();if(!f.brand){toast('브랜드명을 입력하세요');$('#brand').focus();return}
-  const cur=asNew===true?'':editing;           // 새 브랜드 저장이면 기존 편집 대상과 분리
-  if(asNew===true&&f.brand===editing){toast('새 브랜드로 저장하려면 브랜드명을 바꿔주세요');$('#brand').focus();return}
-  const b=getBrands();const now=new Date().toISOString();
-  if(b[f.brand]&&f.brand!==cur&&!confirm(`'${f.brand}' 브랜드가 이미 있어요. 덮어쓸까요?`))return;
-  if(cur&&cur!==f.brand){ if(!confirm(`'${cur}' 브랜드 이름을 '${f.brand}'(으)로 바꿔 저장할까요?\n(새 브랜드로 따로 저장하려면 취소 후 '새 브랜드로 저장'을 누르세요)`))return; }
-  const prev=(cur&&b[cur])||b[f.brand]||{};
-  if(cur&&cur!==f.brand) delete b[cur];
-  b[f.brand]={...f,out:outState(),createdAt:prev.createdAt||now,updatedAt:now};
-  const res=sets.length?` · VP ${vps.length}개 · 카피 ${sets.reduce((n,s)=>n+s.copies.length,0)}개 포함`:(vps.length?` · VP ${vps.length}개 포함`:'');
-  putBrands(b);setEditing(f.brand);refreshBrands(f.brand);toast(cur?`변경사항을 저장했어요${res}`:`'${f.brand}' 저장 완료${res}`);
-}
-$('#saveBrand').onclick=()=>saveBrand();$('#saveAsNew').onclick=()=>saveBrand(true);
-document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='s'&&!$('#viewStudio').hidden){e.preventDefault();saveBrand()}});
-function saveDraftOnly(){}
-document.addEventListener('input',e=>{if(e.target.closest('#viewStudio main section:first-child'))saveDraft()});
-
-/* views */
-function showView(v){
-  $('#viewStudio').hidden=v!=='studio';$('#viewBrands').hidden=v!=='brands';
-  $('#tabStudio').classList.toggle('on',v==='studio');$('#tabBrands').classList.toggle('on',v==='brands');
-  if(v==='brands')renderMgr();window.scrollTo(0,0);LS.set('ccs_view',v);
-}
-$('#tabStudio').onclick=()=>showView('studio');$('#tabBrands').onclick=()=>showView('brands');
-$('#goMgr').onclick=e=>{e.preventDefault();showView('brands')};
-document.addEventListener('click',e=>{const h=$('#aiSet');if(h.open&&!h.contains(e.target))h.open=false});
-
-function fmtDate(iso){if(!iso)return '-';const d=new Date(iso);return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`}
-function demoOf(f){if(f.targetKw)return f.targetKw;const g=f.demo||{};const a=(g.ages||[]).map(x=>x==='60'?'60대+':x+'대').join('·');return [a,g.g].filter(Boolean).join(' ')||'-'}
-function renderMgr(){
-  const b=getBrands();const q=$('#mgrSearch').value.trim().toLowerCase();
-  const list=Object.values(b).filter(f=>!q||[f.brand,f.category,f.about].join(' ').toLowerCase().includes(q))
-    .sort((x,y)=>(y.updatedAt||'').localeCompare(x.updatedAt||''));
-  $('#mgrCount').textContent=`${Object.keys(b).length}개 브랜드${q?` · 검색 결과 ${list.length}개`:''}`;
-  if(!list.length){$('#mgrGrid').innerHTML=`<div class="empty" style="grid-column:1/-1">${q?'검색 결과가 없어요.':'아직 저장된 브랜드가 없어요.<br><b>+ 새 브랜드</b>로 시작하거나, 받은 JSON 파일을 <b>가져오기</b> 하세요.'}</div>`;return}
-  $('#mgrGrid').innerHTML=list.map(f=>{
-    const us=norm(f.usps).filter(u=>u.k||u.t), ps=norm(f.pps).filter(p=>p.k||p.t);
-    return `<div class="bcard" data-n="${esc(f.brand)}">
-      <div class="bh"><div><div class="bn">${esc(f.brand)}</div><div class="bm">${esc(f.category||'카테고리 없음')} · 톤 ${esc(f.tone||'친근')} · 수정 ${fmtDate(f.updatedAt)}</div></div>${f.brand===editing?'<span class="badge">스튜디오에서 수정 중</span>':''}</div>
-      ${f.about?`<div class="about">${esc(f.about)}</div>`:''}
-      <div class="row2"><b>USP ${us.length}</b><div class="chs">${us.map((u,i)=>`<span><i>${i+1}</i>${esc(u.k||u.t)}</span>`).join('')||'<span>-</span>'}</div></div>
-      <div class="row2"><b>타겟</b><div class="chs"><span>${esc(demoOf(f))}</span>${f.target?`<span>${esc(f.target)}</span>`:''}</div></div>
-      <div class="row2"><b>Pain Point ${ps.length}</b><div class="chs">${ps.map((p,i)=>`<span><i>${(p.u!=null?p.u:i)+1}-${i+1}</i>${esc(p.k||p.t)}</span>`).join('')||'<span>-</span>'}</div></div>
-      ${(f.promos||[]).length?`<div class="row2"><b>프로모션 ${f.promos.length}</b><div class="chs">${f.promos.slice(0,4).map(p=>`<span>${esc(p.name||'-')}</span>`).join('')}</div></div>`:''}
-      ${f.out&&((f.out.vps||[]).length||(f.out.sets||[]).length)?`<div class="row2"><b>도출 결과</b><div class="chs"><span>VP ${(f.out.vps||[]).length}</span><span>카피 세트 ${(f.out.sets||[]).length}</span>${(f.out.sets||[]).slice(0,4).map(s=>`<span>${esc(s.vp.kw)}</span>`).join('')}</div></div>`:''}
-      <div class="acts"><button class="btn sm" data-a="edit">수정하기</button><button class="btn ghost sm" data-a="dup">복제</button><button class="btn ghost sm del" data-a="del">삭제</button></div>
-    </div>`}).join('');
-  document.querySelectorAll('#mgrGrid .bcard button').forEach(btn=>btn.onclick=()=>{
-    const n=btn.closest('.bcard').dataset.n;const all=getBrands();const a=btn.dataset.a;
-    if(a==='edit'){if(loadBrand(n))showView('studio')}
-    else if(a==='dup'){let k=n+' 복사본',i=2;while(all[k])k=`${n} 복사본 ${i++}`;const now=new Date().toISOString();all[k]={...JSON.parse(JSON.stringify(all[n])),brand:k,createdAt:now,updatedAt:now};putBrands(all);toast(`'${k}'(으)로 복제했어요`)}
-    else if(a==='del'){if(!confirm(`'${n}' 브랜드를 삭제할까요? 되돌릴 수 없어요.`))return;delete all[n];putBrands(all);if(n===editing)setEditing('');toast('삭제했어요')}
-  });
-}
-$('#mgrSearch').oninput=renderMgr;
-$('#mgrNew').onclick=()=>{if(loadBrand(''))showView('studio');$('#brand').focus()};
-$('#mgrExport').onclick=()=>{
-  const b=getBrands();if(!Object.keys(b).length)return toast('내보낼 브랜드가 없어요');
-  const blob=new Blob([JSON.stringify({app:'concept-copy-studio',version:1,exportedAt:new Date().toISOString(),brands:b},null,2)],{type:'application/json'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);const d=new Date();a.download=`브랜드_${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.json`;a.click();
+  if(list.length===1){fillPromo(list[0]);$('#promoPasteCancel').click();return}
+  $('#promoRows').innerHTML='<div class="hint" style="width:100%">어떤 프로모션으로 만들까요?</div>'+list.map((p,i)=>`<button type="button" data-i="${i}">${esc(p.name||'이름 없음')}${p.start||p.end?` · ${(p.start||'').slice(5).replace('-','/')}~${(p.end||'').slice(5).replace('-','/')}`:''}</button>`).join('');
+  document.querySelectorAll('#promoRows button').forEach(b=>b.onclick=()=>{fillPromo(list[+b.dataset.i]);$('#promoPasteCancel').click()});
 };
-$('#mgrImport').onclick=()=>$('#mgrFile').click();
-$('#mgrFile').onchange=async e=>{
-  const file=e.target.files[0];e.target.value='';if(!file)return;
-  try{
-    const j=JSON.parse(await file.text());const src=j.brands||j;
-    const items=Object.values(src).filter(f=>f&&typeof f==='object'&&f.brand);
-    if(!items.length)throw new Error();
-    const b=getBrands();const dup=items.filter(f=>b[f.brand]).map(f=>f.brand);
-    if(dup.length&&!confirm(`같은 이름의 브랜드 ${dup.length}개(${dup.slice(0,3).join(', ')}${dup.length>3?' 외':''})를 덮어쓸까요?\n취소하면 새 브랜드만 추가해요.`))items.splice(0,items.length,...items.filter(f=>!b[f.brand]));
-    items.forEach(f=>b[f.brand]={...f,updatedAt:f.updatedAt||new Date().toISOString()});
-    putBrands(b);toast(`${items.length}개 브랜드를 가져왔어요`);
-  }catch(x){toast('가져올 수 없는 파일이에요 (내보내기한 JSON만 가능)')}
-};
-
-
 /* ---------- Korean josa ---------- */
 function hasBatchim(w){
   const s=String(w).replace(/[\s'"’”)\]?!]+$/,'');const c=s.charCodeAt(s.length-1);
@@ -973,12 +892,6 @@ const J={
   을:w=>w+(hasBatchim(w)?'을':'를'), 이:w=>w+(hasBatchim(w)?'이':'가'), 은:w=>w+(hasBatchim(w)?'은':'는'),
   로:w=>w+(hasBatchim(w)&&!rieul(w)?'으로':'로'), 과:w=>w+(hasBatchim(w)?'과':'와'), 이라면:w=>w+(hasBatchim(w)?'이라면':'라면')
 };
-
-/* ---------- pairs ---------- */
-const MAX_REFRESH=10;            // 다시 제안 최대 횟수 (첫 제안 + 10회 = 11세트, 세트 간 중복 없음)
-function pairs(f){
-  return f.pps.map(p=>{const u=f.usps[p.u]||f.usps[0];return {u:{k:u.k||u.t,t:u.t},p:{k:p.k||p.t,t:p.t},ui:p.u,no:p.no,pair:`${p.u+1}-${p.no}`}}).filter(x=>x.u.k&&x.p.k);
-}
 
 /* AI는 API 키 없이 사용자의 Claude·ChatGPT 채팅으로 처리한다 (회사 규칙: 개인 API 키 사용 금지) */
 const WEB_SEARCH=()=>'web', WEB_FETCH=()=>'web'; // 요청문에 '웹 검색 필요'를 표시하는 용도
@@ -1029,171 +942,6 @@ const aiErr=e=>{const m=(e&&e.message)||String(e);
 const srcHTML=s=>{if(!s)return '';const m=String(s).match(/https?:\/\/[^\s)]+/);const txt=esc(String(s).replace(/https?:\/\/[^\s)]+/,'').trim());
   return (txt?txt+' ':'')+(m?`<a href="${esc(m[0])}" target="_blank" rel="noopener noreferrer">출처</a>`:'')};
 
-/* ① URL → 브랜드 정보 + USP */
-const SYS_BRAND=`당신은 퍼포먼스 마케팅 대행사의 브랜드 전략가입니다. 브랜드 웹사이트·상품 상세페이지를 직접 읽고 광고 소재 기획에 쓸 브랜드 정보와 USP를 뽑습니다.
-원칙
-- 반드시 web_fetch 로 주어진 URL을 먼저 읽는다. 페이지가 비어 있거나(자바스크립트 화면) 막혀 있으면 web_search 로 같은 브랜드의 공식몰·스마트스토어·보도자료를 찾아 보완한다.
-- USP는 "이 브랜드만 말할 수 있는 구체적 강점"이다. 원료·공법·특허·인증·수치·구성·가격 구조·서비스 정책처럼 페이지에 근거가 있는 것만 쓴다. "좋은 품질", "고객 만족" 같은 누구나 하는 말은 USP가 아니다.
-- 경쟁 제품도 다 하는 카테고리 기본값(예: 생리대의 '흡수력')은 그 브랜드만의 차별점이 있을 때만 차별점 중심으로 쓴다.
-- 과장하지 않는다. 페이지에 없는 수치·효능을 만들지 않는다. 의약·효능 표현은 페이지 표현 그대로만.
-- 각 USP는 키워드(4~14자, 명사구)와 설명(한 문장, 근거 포함), 근거 위치(어느 페이지의 어떤 내용인지 + URL)로 쓴다.
-- 중요도 순으로 3~6개.
-출력: 마지막에 아래 JSON 하나만 \`\`\`json 블록으로.
-{"brand":"브랜드명","category":"카테고리(짧게)","about":"브랜드 소개 2~4문장 — 철학, 대표 제품, 가격대, 판매 채널","rules":"상세페이지에 보이는 필수 표기·주의 표현이 있으면(없으면 빈 문자열)","usps":[{"k":"키워드","t":"설명","src":"근거 요약 URL"}]}`;
-async function analyzeUrls(btn){
-  const urls=$('#urls').value.split(/\s+/).map(s=>s.trim()).filter(s=>/^https?:\/\//i.test(s));
-  const err=$('#errUrl');err.hidden=true;
-  if(!urls.length){err.textContent='https:// 로 시작하는 웹사이트·상세페이지 주소를 넣어 주세요';err.hidden=false;return}
-  const st=$('#urlStatus');
-  await busy(btn,'분석 중',async()=>{
-    try{st.hidden=false;st.textContent='페이지를 읽고 있어요… (30초~2분)';
-      const txt=await runAI({title:'URL로 브랜드 분석',system:SYS_BRAND,effort:'medium',tools:[WEB_FETCH(8),WEB_SEARCH(5)],onStep:s=>st.textContent=s,
-        prompt:`다음 URL을 읽고 브랜드 정보와 USP를 뽑아 주세요.\n${urls.map((u,i)=>`${i+1}. ${u}`).join('\n')}`+($('#brand').value.trim()?`\n(사용자가 적은 브랜드명: ${$('#brand').value.trim()})`:'')});
-      const j=parseJSON(txt);
-      const fill=(id,v)=>{if(v&&!$(id).value.trim())$(id).value=v};
-      fill('#brand',j.brand);fill('#category',j.category);fill('#about',j.about);fill('#rules',j.rules);
-      const list=(j.usps||[]).filter(u=>u&&(u.k||u.t));markDirty();
-      /* VP는 프로모션 USP 기준 — 브랜드 USP는 사용자가 원할 때만 목록에 더한다 */
-      let added=0;
-      if(list.length&&confirm(`브랜드 강점 ${list.length}개를 찾았어요.\n\n${list.map((u,i)=>`${i+1}. ${u.k||u.t}`).join('\n')}\n\n힌트의 '꼭 넣을 강점'에 더할까요? (VP의 보조 근거로 쓰여요)`)){
-        const empty=[...document.querySelectorAll('#uspList .li')].filter(r=>!r.querySelector('.kw').value.trim()&&!r.querySelector('.tx').value.trim());
-        empty.forEach(r=>{if(document.querySelectorAll('#uspList .li').length>1)r.remove()});
-        const left=[...document.querySelectorAll('#uspList .li')];if(left.length===1&&!left[0].querySelector('.kw').value.trim()&&!left[0].querySelector('.tx').value.trim())left[0].remove();
-        list.forEach(u=>addItem('usp',u.t||'',u.k||'',undefined,'브랜드 · '+(u.src||'')));renumber();added=list.length;$('#hints').open=true}
-      st.textContent=added?`브랜드 소개를 채우고 강점 ${added}개를 힌트에 더했어요.`:'브랜드 소개를 채웠어요 (비어 있던 칸만).';toast('브랜드 분석 완료');
-    }catch(e){st.hidden=true;err.hidden=!(err.textContent=aiErr(e))}
-  });
-}
-
-/* ② 소비자 조사 → Pain Point */
-const SYS_PP=`당신은 소비자 인사이트 리서처입니다. 실제 소비자의 목소리에서 Pain Point를 찾습니다.
-조사 방법 (web_search 로 직접 조사)
-- 이 브랜드와 대표 경쟁 제품의 리뷰(쿠팡·네이버 스마트스토어·올리브영 등 리뷰, 특히 별점 낮은 리뷰), 커뮤니티(네이버 카페·블로그 후기, 더쿠·맘카페·디시·레딧 등), Q&A, 지식인, 기사를 찾는다.
-- 검색어를 한국어로 다양하게: "<카테고리> 불편", "<카테고리> 단점", "<브랜드> 후기 단점", "<경쟁 브랜드> 리뷰", "<카테고리> 고민 <타겟 연령>" 등.
-- 브랜드 자체의 불만보다 "이 카테고리를 쓰는 타겟이 겪는 불편"이 핵심이다. 이 브랜드 USP가 해결할 수 있는 불편을 우선한다.
-Pain Point 작성 원칙
-- 표면 불만이 아니라 상황이 보이게 쓴다. 나쁜 예: "가격이 비싸다". 좋은 예: "매달 정기적으로 사야 해서 한 번에 큰 지출이 부담".
-- 키워드(4~14자, 소비자 말투에 가깝게)와 설명(언제·어디서·왜 불편한지 한 문장).
-- 근거: 실제로 본 리뷰·글의 내용을 짧게 요약(원문을 길게 베끼지 않는다)하고 출처 URL. 근거 없이 추측한 것은 넣지 않는다.
-- 비중: 여러 곳에서 반복되면 "높음", 일부면 "중간".
-- 매칭 USP: 주어진 USP 목록 중 이 불편을 가장 직접 해결하는 USP 번호(1부터). 직접 해결하는 USP가 없으면 가장 가까운 번호를 쓰고 fit 을 "약함"으로.
-- 4~7개, 비중 높은 순.
-출력: 마지막에 아래 JSON 하나만 \`\`\`json 블록으로.
-{"summary":"조사 요약 2~3문장 (어디를 봤고 공통된 불만은 무엇인지)","pps":[{"k":"키워드","t":"설명","ev":"근거 요약 URL","level":"높음|중간","u":1,"fit":"강함|약함"}]}`;
-async function researchPPs(btn){
-  const f=getForm();const err=$('#errPP');err.hidden=true;
-  const miss=[];if(!f.brand)miss.push('브랜드명');if(!f.usps.some(u=>u.k||u.t))miss.push('USP');
-  if(miss.length){err.textContent=miss.join(', ')+'을(를) 먼저 채워 주세요 (URL 분석을 쓰면 자동으로 채워져요)';err.hidden=false;return}
-  const hasPP=f.pps.some(p=>p.k||p.t);
-  if(hasPP&&!confirm('지금 입력된 Pain Point를 조사 결과로 바꿀까요?'))return;
-  const st=$('#ppStatus');const us=f.usps.filter(u=>u.k||u.t);
-  await busy(btn,'조사 중',async()=>{
-    try{st.hidden=false;st.textContent='소비자 리뷰·커뮤니티를 찾고 있어요… (1~3분)';
-      const txt=await runAI({title:'소비자 조사로 Pain Point 찾기',system:SYS_PP,effort:'high',tools:[WEB_SEARCH(12),WEB_FETCH(6)],onStep:s=>st.textContent=s,
-        prompt:`브랜드: ${f.brand}\n카테고리: ${f.category||'(미입력)'}\n브랜드 소개: ${f.about||'(미입력)'}\n타겟: ${f.targetKw||'(미선택)'} ${f.target||''}\n참고 URL: ${f.urls||'(없음)'}\nUSP 목록:\n${us.map((u,i)=>`${i+1}. ${u.k} — ${u.t}`).join('\n')}${promoText(f)}\n\n이 타겟이 이 카테고리 제품·서비스를 쓰면서 겪는 Pain Point를 조사해 주세요.${promoOf(f)?' 기획전이 있으니 그 시즌·대상 제품을 사는 상황(예: 연말 여행 준비, 선물 고르기)의 불편을 우선해 주세요.':''}`});
-      const j=parseJSON(txt);const list=(j.pps||[]).filter(p=>p&&(p.k||p.t));
-      if(!list.length)throw new Error('조사 결과에서 Pain Point를 찾지 못했어요. 카테고리·타겟을 채우고 다시 시도해 주세요.');
-      $('#ppList').innerHTML='';
-      list.forEach(p=>{const u=Math.min(Math.max((+p.u||1)-1,0),us.length-1);
-        const ev=[p.level?`[${p.level}]`:'',p.fit==='약함'?'[매칭 약함]':'',p.ev||''].filter(Boolean).join(' ');addItem('pp',p.t||'',p.k||'',u,ev)});
-      renumber();markDirty();
-      st.innerHTML=`<b>조사 요약</b> ${esc(j.summary||'')} — Pain Point와 매칭 USP는 직접 고치거나 추가해도 돼요.`;toast(`Pain Point ${list.length}개를 찾았어요`);
-    }catch(e){st.hidden=true;err.hidden=!(err.textContent=aiErr(e))}
-  });
-}
-
-/* ③ 전략적 VP */
-const SYS_VP=`당신은 15년차 브랜드 전략가이자 네이밍 디렉터입니다. 퍼포먼스 광고에 바로 쓰일 VP(Value Proposition) 키워드를 만듭니다.
-VP = 타겟의 Pain Point 뒤에 숨은 진짜 긴장을, 이 브랜드만의 근거(USP)로 해결해 주는 '새 기준'의 이름. 광고주가 서비스명·기능명·캠페인명으로 실제 채택할 수 있어야 한다.
-
-각 매칭 쌍마다 아래 순서로 생각한다.
-1. 긴장(Tension): P.P 표면 불만에 "그게 왜 문제인가?"를 두 번 묻는다. 기능적 비용(시간·돈·수고)·정서적 비용(불안·죄책감·민망함)·사회적 비용(남의 시선) 중 무엇이 진짜인지 한 문장으로.
-2. 카테고리 상투어: 이 카테고리 경쟁사들이 이미 다 쓰는 말 3~5개를 적는다. 후보가 이와 겹치면 탈락.
-3. 근거(RTB): USP의 어떤 사실이 그 긴장을 끝내는지 구체적으로. 근거로 증명할 수 없는 약속은 만들지 않는다.
-4. 전략 각도: 3안은 서로 다른 각도로 만든다.
-   - 기준 제시: 측정·확인 가능한 새 기준을 정한다 (예: 시간·횟수·조건의 보장)
-   - 제도화/보장: 약속을 서비스 제도로 만든다 (OO보장제, OO책임제, OO프로그램처럼 운영 단위가 보이게)
-   - 프레임 전환: 경쟁 구도를 바꾼다 (A 제품이 아니라 B 문제의 해결책으로 재정의)
-   - 원인 명명: 문제의 원인에 이름을 붙이고 그것을 없앤다
-   - 결과 소유: 고객이 얻는 최종 상태에 이름을 붙여 브랜드가 소유한다
-   - 맥락 소유: 특정 사용 순간·루틴을 브랜드가 소유한다
-5. 네이밍 규칙
-   - 2~8자 한국어 중심. 영어는 한국 시장에서 이미 자연스러운 단어일 때만.
-   - 3초 안에 무슨 가치인지 알 수 있어야 한다. 설명 없이는 뜻을 모르는 조어 금지.
-   - 금지: USP·P.P의 단어를 그대로 이어 붙이기(예: 'USP단어+케어'), 유아적 의성어·의태어·말장난(뽀송뽀송, 꿀잼, 쏙쏙), 뜬구름 추상어(힐링, 행복, 프리미엄, 시그니처, 솔루션, 플러스, 데일리OO 단독), 근거 없는 수치·최상급(최고, 1위, 100%), 이미 유명한 타사 상표 그대로.
-   - 참고로 좋은 VP의 공통점: '로켓배송'은 빠름을 서비스 단위로 제도화했고, '샛별배송'은 도착 시점이라는 기준을 이름에 넣었다. 둘 다 고객이 얻는 결과가 즉시 보이고 운영 약속으로 증명된다. 이들을 흉내 내지 말고 이 원리를 쓴다.
-6. 자기 검증: 각 후보를 1~5점으로 채점한다 — 명료성(즉시 이해), 차별성(경쟁사가 같은 말을 못 하는가), 근거성(USP로 증명되는가), 확장성(카피·상세페이지·서비스명으로 확장). 합계 16점 미만이거나 금지 규칙에 걸리면 버리고 새로 만든다. 최종 3안만 낸다.
-7. 기획전이 주어지면 (요청에 [이번 소재의 기획전]이 있으면): 이 VP는 그 기획전 광고에 쓰이는 '기획전 VP'다.
-   - 이때 USP는 브랜드 일반 강점이 아니라 이 기획전의 혜택·조건·대상 제품이다. VP = 타겟의 P.P 속 긴장 × 기획전 혜택(USP)이 그 긴장을 끝내는 방식.
-   - "왜 지금 이 기획전에서 사야 하는가"에 답하는 이름을 만든다. 혜택이 해결하는 상황(연말 여행 준비·선물 고민·새해 계획 등 시즌 맥락)을 이름에 담는다.
-   - 할인율 숫자나 행사명을 그대로 VP 이름으로 내지 않는다 ('최대 65% 할인', '홀리데이 세일' 금지). 숫자·기간은 근거(RTB)와 statement 에 쓴다.
-   - 목록에 '브랜드 · …' 출처의 USP가 있으면 혜택을 뒷받침하는 보조 근거로만 쓴다.
-   - 혜택 수치·기간은 주어진 그대로만 쓴다. 없는 혜택을 만들지 않는다.
-
-출력: 설명 없이 아래 JSON 하나만 \`\`\`json 블록으로.
-{"pairs":[{"pair":"1-1","tension":"긴장 한 문장","cliches":["상투어"],"concepts":[{"kw":"VP 키워드","angle":"전략 각도 이름","statement":"[타겟]이 겪는 [긴장]을 [근거]로 끝내 [결과]를 약속한다 형태의 VP 문장 1개","rtb":"증명 근거(USP 사실)","why":"왜 전략적인지 1문장 — 차별 포인트 중심","scores":{"clarity":5,"distinct":4,"proof":5,"extend":4}}]}]}`;
-async function aiVPs(f,list){
-  const prompt=`브랜드: ${f.brand}\n카테고리: ${f.category||'-'}\n브랜드 소개: ${f.about||'-'}\n필수 표기/금지 표현: ${f.rules||'-'}\n타겟: ${f.targetKw} ${f.target||''}\n\n${promoOf(f)?'USP (이번 기획전의 혜택·조건·대상 제품)':'전체 USP'}:\n${f.usps.filter(u=>u.k||u.t).map((u,i)=>`${i+1}. ${u.k} — ${u.t}${(u.src||'').startsWith('브랜드')?' [브랜드 보조 근거]':''}`).join('\n')}${promoText(f)}\n\nVP를 만들 매칭 쌍:\n`+
-    list.map(x=>{const p=f.pps.find(q=>q.no===x.no)||{};const avoid=[...(pairHist[x.pair]||[])];
-      return `[${x.pair}] USP: ${x.u.k} — ${x.u.t||''}\n      P.P: ${x.p.k} — ${x.p.t||''}${p.src?`\n      소비자 근거: ${p.src}`:''}${avoid.length?`\n      이미 제안한 이름(겹치지 말 것, 비슷한 변형도 금지): ${avoid.join(', ')}`:''}`}).join('\n');
-  const j=parseJSON(await runAI({title:'전략적 VP 만들기',system:SYS_VP,effort:'high',tools:undefined,prompt}));
-  const res=[];
-  (j.pairs||[]).forEach(g=>{const x=list.find(y=>y.pair===String(g.pair));if(!x)return;
-    (g.concepts||[]).slice(0,3).forEach(c=>{if(!c||!c.kw)return;const sc=c.scores||{};
-      res.push({id:++vpSeq,promo:(promoOf(f)||{}).name||"",pair:x.pair,kw:String(c.kw).trim(),tech:c.angle||'컨셉',meaning:c.statement||'',rtb:c.rtb||'',why:c.why||'',tension:g.tension||'',cliches:g.cliches||[],
-        score:['clarity','distinct','proof','extend'].reduce((s,k)=>s+(+sc[k]||0),0),usp:x.u.k,pp:x.p.k,tags:[tag(c.kw)]})})});
-  if(!res.length)throw new Error('VP를 만들지 못했어요. 다시 시도해 주세요.');
-  return res;
-}
-
-/* ③' 프로모션 중심 VP — 요청 한 번에 타겟 추정 → 지금 사야 하는 이유 → 이유마다 VP 3안 */
-let promoTarget='';
-const SYS_PVP=`당신은 15년차 브랜드 전략가이자 네이밍 디렉터입니다. 기획전(프로모션) 광고에 쓸 VP(Value Proposition) 키워드를 만듭니다.
-기획전 VP = 타겟이 '지금' 이 제품을 사려 할 때 겪는 진짜 긴장을, 이 기획전의 혜택·조건·대상 제품이 끝내 주는 약속의 이름. 광고주가 기획전 카피·배너·랜딩 헤드라인으로 바로 쓸 수 있어야 한다.
-
-순서대로 생각한다.
-1. 타겟 추정: 대상 제품·카테고리·혜택·시즌·브랜드 소개로 이 기획전에 가장 크게 반응할 타겟을 한 줄로 정한다 (연령대·성별·지금 처한 상황). 힌트 타겟이 있으면 그것을 따른다.
-2. 지금 사야 하는 이유 2~3개: 그 타겟이 이 시즌에 이 제품을 사려 할 때 겪는 긴장 — 구매를 미루거나 망설이게 하는 것, 시즌이 만드는 문제(연말 여행 출발, 선물 고르기, 새해 준비, 한파 등).
-   - 표면 불만에 "그게 왜 문제인가?"를 두 번 물어 진짜 이유를 찾는다. "할인하니까"는 이유가 아니다.
-   - 이유마다 그 긴장을 가장 직접 끝내는 혜택(주어진 혜택·조건·대상 제품 중 하나)을 짝짓는다. 서로 다른 이유는 서로 다른 혜택이나 다른 상황을 쓴다.
-   - label 은 4~14자 소비자 말투 키워드, reason 은 언제·왜 망설이는지 보이는 한 문장.
-   - 힌트 '사야 하는 이유'가 있으면 그것을 먼저 쓰고 모자라면 더한다. 요청에 '이유를 그대로 두라'는 목록이 있으면 그 이유(같은 id)를 바꾸지 말고 VP만 새로 만든다.
-3. 카테고리 상투어: 이 카테고리 기획전에서 경쟁사들이 다 쓰는 말 3~5개를 적고, 후보가 겹치면 탈락.
-@@RULES@@
-7. 기획전 규칙
-   - 할인율 숫자나 행사명을 그대로 VP 이름으로 내지 않는다 ('최대 65% 할인', '홀리데이 세일' 금지). 숫자·기간은 rtb 와 statement 에 쓴다.
-   - "왜 지금 이 기획전에서 사야 하는가"에 답하는 이름. 시즌 상황과 혜택이 끝내 주는 결과가 이름에서 보여야 한다.
-   - 혜택 수치·기간은 주어진 그대로만 쓴다. 없는 혜택을 만들지 않는다. '꼭 넣을 강점'이 있으면 rtb 의 보조 근거로 쓴다.
-
-출력: 설명 없이 아래 JSON 하나만 \`\`\`json 블록으로.
-{"target":"추정 타겟 한 줄","reasons":[{"id":"이유1","label":"사야 하는 이유 키워드","reason":"긴장 한 문장","benefit":"짝지은 혜택","cliches":["상투어"],"concepts":[{"kw":"VP 키워드","angle":"전략 각도 이름","statement":"[타겟]이 [시즌 상황]에 겪는 [긴장]을 [혜택]으로 끝내 [결과]를 약속한다 형태의 문장 1개","rtb":"증명 근거(혜택 수치·조건·대상 제품)","why":"왜 전략적인지 1문장","scores":{"clarity":5,"distinct":4,"proof":5,"extend":4}}]}]}`
-  .replace('@@RULES@@',SYS_VP.slice(SYS_VP.indexOf('4. 전략 각도'),SYS_VP.indexOf('7. 기획전이')).trim()
-    .replace('USP의 어떤 사실이','혜택의 어떤 조건이').replace('근거성(USP로 증명되는가)','근거성(혜택·조건으로 증명되는가)'));
-function hintText(f){
-  const us=(f.usps||[]).filter(u=>u.k||u.t),ps=(f.pps||[]).filter(p=>p.k||p.t);const tg=[f.targetKw,f.target].filter(Boolean).join(' ');
-  if(!us.length&&!ps.length&&!tg)return '';
-  return `\n\n[사용자 힌트 — 있으면 우선]`+(tg?`\n- 타겟: ${tg}`:'')+(us.length?`\n- 꼭 넣을 강점:\n${us.map((u,i)=>`  ${i+1}. ${u.k}${u.t?' — '+u.t:''}`).join('\n')}`:'')+(ps.length?`\n- 사야 하는 이유:\n${ps.map((p,i)=>`  ${i+1}. ${p.k}${p.t?' — '+p.t:''}`).join('\n')}`:'');
-}
-/* keep: 이유를 그대로 두고 VP만 새로 만들 묶음 (없으면 이유부터 새로) */
-async function aiPromoVPs(f,keep){
-  const head=`브랜드: ${f.brand}\n카테고리: ${f.category||'-'}\n브랜드 소개: ${f.about||'-'}\n필수 표기/금지 표현: ${f.rules||'-'}${promoText(f)}${hintText(f)}`;
-  const tail=keep&&keep.length
-    ?`\n\n[이유를 그대로 두라 — 아래 이유(id·label·reason·benefit)는 그대로 쓰고, 이유마다 VP 3안만 새로 만든다]\n`+keep.map(g=>{const avoid=[...(pairHist[g.pair]||[])];
-      return `- id: ${g.pair}\n  label: ${g.label}\n  reason: ${g.reason}\n  benefit: ${g.benefit}${avoid.length?`\n  이미 제안한 이름(겹치지 말 것, 비슷한 변형도 금지): ${avoid.join(', ')}`:''}`}).join('\n')+(promoTarget?`\n\n타겟은 그대로: ${promoTarget}`:'')
-    :'\n\n이 기획전의 타겟을 정하고, 지금 사야 하는 이유 2~3개를 찾아 이유마다 VP 3안을 만들어 주세요.';
-  const j=parseJSON(await runAI({title:keep?'VP 다시 제안':'기획전 VP 만들기',system:SYS_PVP,effort:'high',tools:undefined,prompt:head+tail}));
-  if(j.target&&!(keep&&promoTarget))promoTarget=String(j.target).trim();
-  const promo=(promoOf(f)||{}).name||'';const res=[];
-  (j.reasons||[]).forEach((r,k)=>{
-    let pair=keep?(keep.find(g=>g.pair===String(r.id))||keep[k]||{}).pair:`이유${k+1}`;if(!pair)return;
-    const g=keep?keep.find(x=>x.pair===pair):null;
-    const label=g?g.label:String(r.label||r.reason||'').trim(),reason=g?g.reason:String(r.reason||'').trim(),benefit=g?g.benefit:String(r.benefit||'').trim();
-    (r.concepts||[]).slice(0,3).forEach(c=>{if(!c||!c.kw)return;const sc=c.scores||{};
-      res.push({id:++vpSeq,promo,target:promoTarget,pair,kw:String(c.kw).trim(),tech:c.angle||'컨셉',meaning:c.statement||'',rtb:c.rtb||'',why:c.why||'',tension:reason,cliches:r.cliches||(g?g.cliches:[])||[],
-        score:['clarity','distinct','proof','extend'].reduce((s,k2)=>s+(+sc[k2]||0),0),usp:benefit,pp:label,tags:[tag(c.kw)]})})});
-  if(!res.length)throw new Error('VP를 만들지 못했어요. 답의 JSON을 확인하고 다시 시도해 주세요.');
-  return res;
-}
 const ANGLES=[['문제제기','익숙한 불편을 짚어 스크롤을 멈추게 함'],['공감','타겟 본인의 목소리로 동일시 유도'],['해결 제시','문제→해결을 짧게 끊어 컨셉 인지'],['질문형','질문으로 자기 해당 여부 판단 유도'],['비포/애프터','전후 대비로 효용을 상상하게 함'],['손실회피','변하지 않을 때의 손해 강조'],['타겟 호명','타겟을 호명해 "내 얘기"로 인식'],['이유 제시','선택 근거(RTB)를 전면 배치'],['브랜드 선언','컨셉을 브랜드 정체성으로 연결'],['감성/약속','불편이 사라진 상태를 약속']];
 /* 톤앤무드별 템플릿 (ANGLES 순서와 동일) — x:{pp,usp,kw,b(브랜드),tk(타겟),cat} */
 const TONES={
@@ -1228,133 +976,264 @@ function renderTones(){
   document.querySelectorAll('#tones button').forEach(b=>b.onclick=()=>{tone=b.dataset.t;renderTones();saveDraft();
     if(sets.length)toast(`'${tone}' 톤 — 카피의 [다시 뽑기]를 누르면 이 톤으로 바뀌어요`)});
 }
-const SYS_COPY=`당신은 퍼포먼스 광고(메타·구글·네이버 배너) 카피라이터입니다. 주어진 VP마다 그 VP를 중심으로 컨셉 카피 10개를 씁니다.
-규칙
-- VP마다 10개를 쓰고, 10개는 주어진 소구 각도 10개를 순서대로 하나씩 쓴다.
-- VP가 여러 개면 VP끼리 카피가 겹치지 않게, 각 VP의 긴장·근거에 맞춰 따로 쓴다.
-- 메인 카피 ${MAIN_MAX}자 이내, 서브 카피 ${SUB_MAX}자 이내(공백 포함). 넘기지 않는다.
-- VP 키워드는 10개 중 5개 이상에 자연스럽게 넣는다. 나머지는 VP 문장의 약속을 다른 말로 전한다.
-- 타겟이 겪는 장면이 보이게 쓴다. USP·P.P 단어를 그대로 나열하거나 "A엔 B" 식으로 기계적으로 잇지 않는다.
-- 근거(USP·RTB)에 없는 수치·효능을 만들지 않는다. 최상급(최고·1위·100%)과 브랜드 금지 표현은 쓰지 않는다.
-- 주어진 톤을 지킨다. 서로 다른 카피끼리 같은 문장 구조를 반복하지 않는다.
-- why 는 이 카피가 노리는 반응을 한 문장으로.
-- 기획전이 주어지면: 혜택(할인율·적립·사은품 등)과 기간을 주어진 수치·표현 그대로 VP마다 10개 중 4개 이상에 넣는다(특히 손실회피·이유 제시·해결 제시 각도). '~12/31', '연말 한정'처럼 기간으로 긴박감을 준다. 대상 제품·카테고리 이름을 살린다. 콘텐츠 제작 분류(예: GFA·메타 이미지·검색광고)를 참고해 그 채널에 맞는 길이·말투로 쓴다. 없는 혜택·조건은 만들지 않는다.
-- 기획전이 주어지면 키 비주얼도 그 시즌·대상 제품 장면으로 제안한다.
-- VP마다 배너 배경으로 쓸 키 비주얼 1개를 제안한다. concept 는 한국어 한 줄(어떤 장면으로 긴장·해결을 보여 주는지). prompt 는 이미지 생성 AI(ChatGPT·Gemini 등)에 바로 넣을 영어 프롬프트 — 장면·피사체·구도·조명·색감·사진 스타일을 구체적으로 쓰고, 카피를 얹을 빈 공간(negative space) 위치를 적고, 이미지 안에 글자·로고·워터마크를 넣지 말라고 쓴다. 실존 인물·타사 상표·의약 효능 연출은 피한다.
-출력: 설명 없이 아래 JSON 하나만 \`\`\`json 블록으로.
-{"sets":[{"id":"VP 번호","visual":{"concept":"키 비주얼 한 줄","prompt":"English image prompt"},"copies":[{"angle":"소구 각도","main":"메인","sub":"서브","why":"의도"}]}]}`;
-/* AI 없이 만들 때의 기본 이미지 프롬프트 */
-function ruleVisual(v,f){
-  return {concept:`${v.pp||'불편'}이 사라진 순간의 ${f.category||'제품'} 사용 장면`,
-    prompt:`Clean lifestyle advertising photo for a Korean ${f.category||'consumer'} brand. A ${v.target||f.targetKw||"young Korean adult"} in an everyday moment, visibly relieved and comfortable — the frustration of "${v.pp||''}" is gone. Product placed naturally in the scene. Soft natural daylight, bright airy palette, shallow depth of field, editorial photography style. Leave generous empty negative space in the upper third for headline text. No text, no letters, no logos, no watermarks in the image.`};
-}
-/* 여러 VP의 카피를 요청 한 번에 — {vpId: copies[]} 를 돌려준다 */
-async function aiCopies(list,f){
-  const T=TONES[f.tone]||TONES['친근'];
-  const prompt=`브랜드: ${f.brand}\n카테고리: ${f.category||'-'}\n브랜드 소개: ${f.about||'-'}\n필수 표기/금지 표현: ${f.rules||'-'}\n타겟: ${list[0].target||[f.targetKw,f.target].filter(Boolean).join(' ')||'-'}\n톤: ${f.tone} — ${T.ai}${promoText(f)}\n\n소구 각도 10개(순서대로):\n${ANGLES.map(([a,w],i)=>`${i+1}. ${a} — ${w}`).join('\n')}\n\n카피를 쓸 VP ${list.length}개:\n`+
-    list.map(v=>`[VP ${v.id}] 키워드: ${v.kw}\n  VP 문장: ${v.meaning||'-'}\n  진짜 긴장: ${v.tension||'-'}\n  근거(RTB): ${v.rtb||'-'}\n  혜택: ${v.usp} / 사야 하는 이유: ${v.pp}${v.target?`
-  타겟: ${v.target}`:""}`).join('\n');
-  const txt=await runAI({title:`컨셉 카피 뽑기 — VP ${list.length}개 × 10개`,system:SYS_COPY,effort:'medium',prompt,alt:{label:'AI 없이 템플릿으로'}});
-  const out={};
-  if(txt==null){list.forEach(v=>out[v.id]={copies:ruleCopies(v,f),visual:ruleVisual(v,f)});return out}
-  const j=parseJSON(txt);const got=j.sets||(j.copies?[{id:list[0].id,copies:j.copies}]:[]);
-  got.forEach((s,k)=>{const id=+String(s.id).replace(/\D/g,'')||(list[k]||{}).id;if(!list.some(v=>v.id===id))return;
-    const cs=(s.copies||[]).filter(c=>c&&c.main).slice(0,10)
-      .map((c,i)=>({angle:c.angle||(ANGLES[i]||['컨셉'])[0],main:String(c.main).trim(),sub:String(c.sub||'').trim(),why:c.why||(ANGLES[i]||[,''])[1]}));
-    const vis=s.visual&&s.visual.prompt?{concept:String(s.visual.concept||''),prompt:String(s.visual.prompt)}:ruleVisual(list.find(v=>v.id===id),f);
-    if(cs.length)out[id]={copies:cs,visual:vis}});
-  if(!Object.keys(out).length)throw new Error('카피를 읽지 못했어요. 다시 시도해 주세요.');
-  return out;
-}
-function ruleCopies(v,f){
-  const x={pp:v.pp,usp:v.usp,kw:v.kw,b:f.brand,tk:v.target||f.targetKw||"고객",cat:f.category};const T=TONES[f.tone]||TONES['친근'];
-  const cs=ANGLES.map(([ang,why],i)=>{const [m,s]=T.t[i](x);return {angle:ang,main:m,sub:s,why}});
-  const p=promoOf(f); // 기획전이면 손실회피·이유 제시 카피의 서브에 혜택·기간을 넣는다
-  if(p&&(p.benefit||p.end)){const ben=String(p.benefit||'').split(/[\/·,]/)[0].trim().slice(0,14);const until=p.end?`~${+p.end.slice(5,7)}/${+p.end.slice(8,10)}`:'';
-    [5,7].forEach(i=>{cs[i].sub=[ben,until].filter(Boolean).join(' · ')})}
-  return cs;
-}
 
-/* ---------- render ---------- */
-function resetOut(){vps=[];promoTarget="";picked=new Set();sets=[];boardTab='all';$('#vpOut').innerHTML='<div class="empty">브랜드명과 프로모션을 고르고 <b>VP 만들기</b>를 누르면 여기에 나와요.</div>';$('#vpBar').hidden=true;$('#toneBox').hidden=true;$('#regenTop').hidden=true;pairSeed={};pairHist={};pairRound={};$('#copyCard').hidden=true}
+/* ---------- (선택) URL → 브랜드 정보 ---------- */
+const SYS_BRAND=`당신은 퍼포먼스 마케팅 대행사의 브랜드 전략가입니다. 브랜드 웹사이트·상품 상세페이지를 직접 읽고 광고 기획에 쓸 브랜드 정보와 강점을 뽑습니다.
+원칙
+- 반드시 주어진 URL을 먼저 읽는다(웹페이지 읽기). 페이지가 비어 있거나 막혀 있으면 웹 검색으로 같은 브랜드의 공식몰·스마트스토어·보도자료를 찾아 보완한다.
+- 강점은 "이 브랜드만 말할 수 있는 구체적 사실"이다. 원료·공법·특허·인증·수치·구성·가격 구조·서비스 정책처럼 페이지에 근거가 있는 것만 쓴다. "좋은 품질" 같은 누구나 하는 말은 쓰지 않는다.
+- 과장하지 않는다. 페이지에 없는 수치·효능을 만들지 않는다.
+- 강점은 중요도 순으로 3~6개, 각각 한 줄(키워드 — 근거).
+출력: 마지막에 아래 JSON 하나만 \`\`\`json 블록으로.
+{"brand":"브랜드명","category":"카테고리(짧게)","about":"브랜드 소개 2~4문장 — 철학, 대표 제품, 가격대, 판매 채널","rules":"필수 표기·주의 표현(없으면 빈 문자열)","strengths":["키워드 — 근거"]}`;
+async function analyzeUrls(btn){
+  const urls=$('#urls').value.split(/\s+/).map(s=>s.trim()).filter(s=>/^https?:\/\//i.test(s));
+  const err=$('#errUrl');err.hidden=true;
+  if(!urls.length){err.textContent='https:// 로 시작하는 웹사이트·상세페이지 주소를 넣어 주세요';err.hidden=false;return}
+  const st=$('#urlStatus');
+  await busy(btn,'분석 중',async()=>{
+    try{st.hidden=false;st.textContent='페이지를 읽고 있어요…';
+      const txt=await runAI({title:'URL로 브랜드 분석',system:SYS_BRAND,tools:[WEB_FETCH(8),WEB_SEARCH(5)],onStep:s=>st.textContent=s,
+        prompt:`다음 URL을 읽고 브랜드 정보와 강점을 뽑아 주세요.\n${urls.map((u,i)=>`${i+1}. ${u}`).join('\n')}`+($('#brand').value.trim()?`\n(사용자가 적은 브랜드명: ${$('#brand').value.trim()})`:'')});
+      const j=parseJSON(txt);
+      const fill=(id,v)=>{if(v&&!$('#'+id).value.trim())$('#'+id).value=v};
+      fill('brand',j.brand);fill('category',j.category);fill('about',j.about);fill('rules',j.rules);
+      const list=(j.strengths||j.usps||[]).map(s=>typeof s==='string'?s:[s.k,s.t].filter(Boolean).join(' — ')).filter(Boolean);
+      if(list.length){const cur=$('#strengths').value.trim();$('#strengths').value=cur?cur+'\n'+list.join('\n'):list.join('\n')}
+      changed();st.textContent=`브랜드 정보를 채웠어요${list.length?` · 강점 ${list.length}개`:''} (비어 있던 칸만 채우고, 강점은 아래에 더했어요)`;toast('브랜드 분석 완료');
+    }catch(e){st.hidden=true;err.hidden=!(err.textContent=aiErr(e))}
+  });
+}
+$('#analyzeUrl').onclick=e=>analyzeUrls(e.currentTarget);
+
+/* ---------- ② 불편함 분석 + VP 3개 (요청 한 번) ---------- */
+const SYS_V3=`당신은 퍼포먼스 광고 대행사의 15년차 브랜드 전략가입니다. 브랜드의 이번 프로모션으로 광고에 쓸 VP(Value Proposition, 가치 제안) 3개를 만듭니다. 결과는 광고 기획 회의에 바로 올릴 수 있는 수준이어야 합니다.
+
+1. 타겟과 불편함 분석
+   - 브랜드·카테고리·주요 제품 기준으로, 이 산업의 타겟이 제품을 고르고·사고·쓰는 과정에서 겪는 불편함 4~5개를 찾는다. 웹 검색이 되면 리뷰(특히 낮은 별점)·커뮤니티·Q&A에서 근거를 확인하고, 프로모션 링크가 있으면 열어 혜택·대상 제품·조건을 확인한다.
+   - 표면 불만이 아니라 상황이 보이게 쓴다(언제·왜 불편한지). 나쁜 예: "가격이 비싸다". 좋은 예: "정가로 사기엔 부담돼 할인 때까지 구매를 계속 미룬다".
+   - 각 불편함을 이번 프로모션(스킴·제품·기간)이 해결하는지, 한다면 어떤 혜택으로인지 적는다.
+   - 타겟 힌트가 있으면 따르고, 없으면 제품·혜택·시즌으로 핵심 타겟을 한 줄로 정한다.
+2. VP 3개 = 불편함 × 프로모션
+   - VP는 "우리 브랜드가 이번 프로모션으로 고객에게 내세우는 가치·약속"이다. 광고 헤드라인이나 랜딩 메인 문구로 바로 쓸 수 있는 12~28자 워딩으로 쓴다.
+   - VP 하나는 불편함 하나를 정면으로 끝낸다. 3개는 서로 다른 불편함이나 서로 다른 전략 각도로 만든다.
+   - 전략 각도: 기준 제시(확인 가능한 새 기준) · 보장·제도화(OO 보장, OO 책임) · 프레임 전환(경쟁 구도를 다시 정의) · 결과 약속(고객이 얻는 상태) · 상황 소유(시즌·순간을 브랜드가 소유) · 손실 회피(지금 놓치면 손해인 이유).
+   - 프로모션의 구체적 근거(스킴 수치·조건·대상 제품·기간)로 증명돼야 한다. 증명할 수 없는 약속은 만들지 않는다. 브랜드 강점이 있으면 보조 근거로 쓴다.
+   - 금지: 추상어(힐링·행복·프리미엄·새로운 경험·특별한 선택·솔루션·라이프스타일), 단어 이어 붙이기(브랜드명+혜택명, 불편+케어), 유아적 말장난, 할인율·행사명만 반복한 문장('최대 65% 할인 세일'), 근거 없는 최상급(최고·1위·100%), 경쟁사 이름만 바꿔도 성립하는 문장.
+   - 좋은 VP의 형태(그대로 베끼지 말 것): "밤 11시에 주문해도 아침 7시에 받는 장보기", "사이즈 안 맞으면 왕복 배송비 0원", "첫 달 반값으로 시작하는 순면 정기배송" — 고객이 얻는 것이 즉시 보이고, 조건·숫자로 증명된다.
+   - VP마다 컨셉명(2~8자, 캠페인·기획전 이름으로 쓸 수 있게)과 광고 아이디어(어떤 장면·포맷·메시지로 보여 줄지 1~2문장)를 붙인다.
+3. 자기 검증: 명료성(3초 안에 이해) · 차별성(경쟁사가 못 하는 말인가) · 근거성(프로모션으로 증명되는가) · 광고 적합성(그대로 헤드라인이 되는가)을 1~5점으로 채점한다. 16점 미만이거나 금지 규칙에 걸리면 버리고 새로 만든다. 최종 3개만 낸다.
+- 필수 표기·금지 표현을 지킨다. 혜택 수치·기간은 주어진 그대로만 쓴다.
+- 요청에 '[다시 제안]'이 있으면 주어진 분석(target·pains)은 그대로 두고 VP 3개만 새로 만든다. 이미 제안한 VP와 같거나 비슷한 워딩·컨셉은 쓰지 않는다.
+
+출력: 설명 없이 아래 JSON 하나만 \`\`\`json 블록으로.
+{"target":"핵심 타겟 한 줄","pains":[{"pain":"불편함 키워드 4~14자","detail":"언제·왜 불편한지 한 문장","evidence":"근거 요약 + URL(있으면)","solved":"이 프로모션이 해결하면 어떤 혜택으로(없으면 빈 문자열)"}],"vps":[{"title":"VP 워딩 12~28자","concept":"컨셉명 2~8자","angle":"전략 각도","promise":"이 VP가 고객에게 약속하는 것 한 문장","pain":"해결하는 불편함","proof":"프로모션 근거(수치·조건·제품·기간)","idea":"광고 아이디어 1~2문장","why":"왜 이 프로모션에서 강력한지 1문장","scores":{"clarity":5,"distinct":4,"proof":5,"fit":4}}]}`;
+async function aiV3(f,regen){
+  let prompt=`${brandText(f)}\n타겟 힌트: ${f.hintTarget||'(없음 — 직접 정하기)'}${promoText(f)}`;
+  if(regen&&analysis)prompt+=`\n\n[다시 제안] 아래 분석은 그대로 쓰고 VP 3개만 새로 만들어 주세요.\n타겟: ${analysis.target||'-'}\n불편함:\n${(analysis.pains||[]).map((p,i)=>`${i+1}. ${p.pain} — ${p.detail}${p.solved?` (해결: ${p.solved})`:''}`).join('\n')}\n이미 제안한 VP(같거나 비슷한 워딩·컨셉 금지):\n${vpHist.map(t=>'- '+t).join('\n')}`;
+  else prompt+='\n\n이 산업 타겟의 불편함을 분석하고, 이번 프로모션과 결합한 VP 3개를 제안해 주세요.';
+  const j=parseJSON(await runAI({title:regen?'VP 다시 제안':'불편함 분석 + VP 3개',system:SYS_V3,tools:regen?undefined:[WEB_SEARCH(10),WEB_FETCH(5)],prompt}));
+  const list=(j.vps||[]).filter(v=>v&&(v.title||v.concept)).slice(0,3).map(v=>{const sc=v.scores||{};
+    return {id:++vpSeq,title:String(v.title||v.concept).trim(),concept:String(v.concept||'').trim(),tech:v.angle||'',promise:v.promise||'',pain:v.pain||'',proof:v.proof||'',idea:v.idea||'',why:v.why||'',
+      score:['clarity','distinct','proof','fit'].reduce((s,k)=>s+(+sc[k]||0),0),target:String(j.target||(analysis&&analysis.target)||f.hintTarget||'').trim(),promo:(f.promo||{}).name||''}});
+  if(!list.length)throw new Error('VP를 읽지 못했어요. 답의 JSON을 확인하고 다시 시도해 주세요.');
+  if(!regen||!analysis)analysis={target:String(j.target||'').trim(),pains:(j.pains||[]).filter(p=>p&&(p.pain||p.detail)).map(p=>({pain:String(p.pain||'').trim(),detail:String(p.detail||'').trim(),evidence:String(p.evidence||'').trim(),solved:String(p.solved||'').trim()}))};
+  return list;
+}
+function validate(f,errEl){
+  const p=f.promo||{};const miss=[];if(!f.brand)miss.push('브랜드명');if(!p.name)miss.push('프로모션명');if(!p.scheme)miss.push('주요 스킴');
+  if(miss.length){errEl.textContent=miss.join(', ')+'을(를) 입력하세요';errEl.hidden=false;return false}errEl.hidden=true;return true;
+}
+async function busy(btn,label,fn){const o=btn.innerHTML;btn.disabled=true;btn.innerHTML=`<span class="spin"></span>${label}`;try{await fn()}finally{btn.disabled=false;btn.innerHTML=o}}
+async function doVP(btn,regen){
+  const f=getForm();if(!validate(f,$('#err1')))return;$('#err2').hidden=true;
+  if(regen&&vpRound>MAX_REFRESH)return toast(`다시 제안은 ${MAX_REFRESH}회까지예요`);
+  if(!regen&&vps.length&&!confirm('지금 VP를 지우고 새로 분석할까요? (카피 보드는 그대로 남아요)'))return;
+  await busy(btn,regen?'다시 제안 중':'분석 중',async()=>{
+    try{const list=await aiV3(f,regen);
+      if(!regen){vpHist=[];vpRound=0}
+      vps=list;picked=new Set([list[0].id]);vpHist.push(...list.map(v=>v.title));vpRound++;
+      renderVPs();
+      if(!editing)saveWork(true);else persistSoon();
+      toast(regen?'VP 3개를 새로 제안했어요':'VP 3개를 제안했어요');
+      if(window.innerWidth<900)$('#vpOut').scrollIntoView({behavior:'smooth'});}
+    catch(e){$('#err1').hidden=!($('#err1').textContent=aiErr(e))}
+  });
+}
+$('#genVP').onclick=e=>doVP(e.currentTarget,false);
+$('#regenTop').onclick=e=>doVP(e.currentTarget,true);
+
+/* ---------- VP 화면 ---------- */
+const vpLabel=v=>v.concept||v.title||v.kw||'VP';
+const vpTitle=v=>v.title||v.kw||'';
+function resetOut(){vps=[];picked=new Set();sets=[];analysis=null;vpHist=[];vpRound=0;boardTab='all';
+  $('#vpOut').innerHTML='<div class="empty">프로모션 정보를 채우고 <b>VP 3개 제안받기</b>를 누르면 여기에 나와요.</div>';
+  $('#regenTop').hidden=true;$('#copyCfg').hidden=true;$('#copyCard').hidden=true}
+function restoreOut(o){
+  if(!o)return;
+  vps=(o.vps||[]).filter(Boolean);analysis=o.analysis||null;
+  vpSeq=Math.max(o.vpSeq||0,...vps.map(v=>v.id||0),...(o.sets||[]).map(s=>(s.vp||{}).id||0));
+  picked=new Set(o.picked||[]);vpRound=o.vpRound||0;
+  vpHist=o.vpHist||Object.values(o.pairHist||{}).flat();
+  sets=(o.sets||[]).filter(s=>s&&s.vp&&(s.copies||[]).length).map(s=>({vp:vps.find(v=>v.id===s.vp.id)||s.vp,media:MEDIA[s.media]?s.media:'공통',tone:s.tone||'친근',copies:s.copies,visual:s.visual}));
+  if(o.mock)mock={...mock,...o.mock};
+  if(vps.length)renderVPs();renderBoard();
+}
 function renderVPs(){
-  const groups=[];vps.forEach((v,i)=>{let g=groups.find(x=>x.pair===v.pair);if(!g){g={pair:v.pair,usp:v.usp,pp:v.pp,tension:v.tension,cliches:v.cliches,items:[]};groups.push(g)}g.items.push(i)});
-  const usedPromo=[...new Set(vps.map(v=>v.promo).filter(Boolean))].join(', ');
-  const tgt=[...new Set(vps.map(v=>v.target).filter(Boolean))][0]||'';
-  $('#vpOut').innerHTML=(usedPromo||tgt?`<div class="vphead">${usedPromo?`<span class="pbadge">기획전 · ${esc(usedPromo)}</span>`:''}${tgt?`<span class="tbadge">타겟 · ${esc(tgt)}</span>`:''}</div>`:'')+`<div class="vpsel"><span id="pickCnt"></span><span class="sp"></span><button data-s="best">이유마다 최고점</button><button data-s="all">전체</button><button data-s="none">해제</button></div>`+
-    groups.map(g=>`<div class="vpgrp"><div class="vpgh"><span class="pn">${esc(g.pair)}</span><span class="pair">${esc(g.pp)} <i>×</i> ${esc(g.usp)}</span><button class="rg tlink" data-pair="${esc(g.pair)}" ${(pairRound[g.pair]||1)>MAX_REFRESH?'disabled':''}>다시 제안 ${(pairRound[g.pair]||1)-1}/${MAX_REFRESH}</button>`+
-    (g.tension?`<div class="tension" contenteditable="true" spellcheck="false" data-pair="${esc(g.pair)}" title="눌러서 고치면 다시 제안할 때 반영돼요">${esc(g.tension)}</div>`:'')+`</div><div class="vpcards">`+
-    g.items.map(i=>{const v=vps[i];const has=sets.some(s=>s.vp===v);return `<div class="vp ${picked.has(v.id)?'on':''}" data-i="${i}" title="눌러서 고르기"><span class="radio"></span>
-    <div class="kwv" contenteditable="true" spellcheck="false" title="눌러서 이름 다듬기">${esc(v.kw)}</div>
-    <div class="mean">${esc(v.meaning||'')}</div>
-    <div class="vmeta">${esc(v.tech||'컨셉')}${v.score?` · ${v.score}/20`:''}${has?` · <span class="has" data-go="${v.id}">카피 보기</span>`:''}</div>
-    ${v.rtb||v.why?`<details class="why"><summary>근거 보기</summary>${v.rtb?`<p><b>근거</b> ${esc(v.rtb)}</p>`:''}${v.why?`<p><b>전략</b> ${esc(v.why)}</p>`:''}${(g.cliches||[]).length?`<p><b>피한 상투어</b> ${g.cliches.map(esc).join(', ')}</p>`:''}</details>`:''}</div>`}).join('')+`</div></div>`).join('')+
-    `<div class="vpnote">'사야 하는 이유' 문장은 눌러서 고칠 수 있고, 다시 제안하면 고친 이유로 VP를 만들어요. 이유마다 다시 제안은 ${MAX_REFRESH}회까지, 나온 이름은 다시 나오지 않아요. 집행 전 상표 중복을 확인하세요.</div>`;
-  document.querySelectorAll('.vpgh .tension[contenteditable]').forEach(t=>{
-    t.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();t.blur()}};
-    t.oninput=()=>{const txt=t.textContent.trim();vps.forEach(v=>{if(v.pair===t.dataset.pair)v.tension=txt});persistSoon()}});
-  document.querySelectorAll('.vp').forEach(el=>{const v=vps[+el.dataset.i];
-    el.onclick=e=>{if(e.target.closest('.kwv,.has,details'))return;picked.has(v.id)?picked.delete(v.id):picked.add(v.id);el.classList.toggle('on',picked.has(v.id));syncPick()};
+  if(!vps.length){resetOut();return}
+  const a=analysis;
+  $('#vpOut').innerHTML=(a&&(a.pains||[]).length?`<details class="pains"><summary>타겟 · 불편함 분석 <span class="lab-note">${esc(a.target||'')}</span></summary><ul>${a.pains.map(p=>`<li><b>${esc(p.pain)}</b> — ${esc(p.detail)}${p.solved?` <span class="solved">→ ${esc(p.solved)}</span>`:''}${p.evidence?`<div class="ev">${srcHTML(p.evidence)}</div>`:''}</li>`).join('')}</ul></details>`:(a&&a.target?`<div class="vphead"><span class="tbadge">타겟 · ${esc(a.target)}</span></div>`:''))+
+    `<div class="vpsel"><span id="pickCnt"></span></div><div class="vp3">`+
+    vps.map((v,i)=>{const has=sets.some(s=>s.vp===v);return `<div class="vp ${picked.has(v.id)?'on':''}" data-i="${i}" title="눌러서 고르기"><span class="radio"></span>
+      <div class="vtop"><span class="vno">VP ${i+1}</span>${v.concept?`<span class="vconcept">${esc(v.concept)}</span>`:''}</div>
+      <div class="kwv" contenteditable="true" spellcheck="false" title="눌러서 다듬기">${esc(vpTitle(v))}</div>
+      ${v.promise||v.meaning?`<div class="mean">${esc(v.promise||v.meaning)}</div>`:''}
+      ${v.pain||v.tension?`<div class="vrow"><b>해결하는 불편</b>${esc(v.pain||v.tension)}</div>`:''}
+      ${v.proof||v.rtb?`<div class="vrow"><b>프로모션 근거</b>${esc(v.proof||v.rtb)}</div>`:''}
+      ${v.idea?`<div class="vrow idea"><b>광고 아이디어</b>${esc(v.idea)}</div>`:''}
+      <div class="vmeta">${esc(v.tech||'')}${v.score?`${v.tech?' · ':''}${v.score}/20`:''}${v.why?` · <span title="${esc(v.why)}">왜 강한가 ⓘ</span>`:''}${has?` · <span class="has">카피 보기</span>`:''}</div></div>`}).join('')+`</div>`+
+    `<div class="vpnote">VP 워딩은 눌러서 바로 다듬을 수 있어요. 다시 제안은 ${MAX_REFRESH}회까지, 나온 워딩은 다시 나오지 않아요. 집행 전 상표·심의 기준을 확인하세요.</div>`;
+  document.querySelectorAll('.vp3 .vp').forEach(el=>{const v=vps[+el.dataset.i];
+    el.onclick=e=>{if(e.target.closest('.kwv,.has'))return;picked.has(v.id)?picked.delete(v.id):picked.add(v.id);el.classList.toggle('on',picked.has(v.id));syncPick()};
     const kw=el.querySelector('.kwv');kw.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();kw.blur()}};
-    kw.oninput=()=>{v.kw=kw.textContent.trim();persistSoon();v.tags=[tag(v.kw)];const t=el.querySelector('.tags');if(t)t.innerHTML=v.tags.map(x=>`<span>${esc(x)}</span>`).join('')};
+    kw.oninput=()=>{v.title=kw.textContent.trim();if(v.kw)v.kw=v.title;persistSoon()};
     kw.onblur=()=>{if(sets.some(s=>s.vp===v))renderBoard()};
     const go=el.querySelector('.has');if(go)go.onclick=()=>{boardTab=v.id;renderBoard();$('#copyCard').scrollIntoView({behavior:'smooth'})}});
-  document.querySelectorAll('.vpsel button').forEach(b=>b.onclick=()=>{
-    if(b.dataset.s==='none')picked.clear();
-    else if(b.dataset.s==='all')vps.forEach(v=>picked.add(v.id));
-    else{picked.clear();groups.forEach(g=>{const best=g.items.map(i=>vps[i]).sort((a,c)=>(c.score||0)-(a.score||0))[0];if(best)picked.add(best.id)})}
-    document.querySelectorAll('.vp').forEach(el=>el.classList.toggle('on',picked.has(vps[+el.dataset.i].id)));syncPick()});
-  document.querySelectorAll('.vpgh .rg').forEach(b=>b.onclick=()=>regenPair(b.dataset.pair,b));
-  syncPick();
-  $('#vpBar').hidden=false;$('#toneBox').hidden=false;$('#regenTop').hidden=false;
-  const allDone=groups.every(g=>(pairRound[g.pair]||1)>MAX_REFRESH);['#regenTop','#regenVP'].forEach(id=>{$(id).disabled=allDone;$(id).title=allDone?'모든 조합의 다시 제안 횟수를 다 썼어요':''});
+  $('#regenTop').hidden=false;$('#regenTop').disabled=vpRound>MAX_REFRESH;$('#regenTop').textContent=`다시 제안 ${Math.max(0,vpRound-1)}/${MAX_REFRESH}`;
+  $('#copyCfg').hidden=false;syncPick();
 }
-const lenCls=(n,max)=>n<=max?'ok':'warn';
 function syncPick(){
-  persistSoon();
   [...picked].forEach(id=>{if(!vps.some(v=>v.id===id))picked.delete(id)});
-  const n=picked.size;const pc=$('#pickCnt');if(pc)pc.innerHTML=n?`<b>${n}개</b> 선택`:'카피를 만들 VP를 눌러 고르세요';
-  const b=$('#genCopy');b.disabled=!n;b.textContent=n?`카피 만들기 · VP ${n}개 × 10`:'VP를 골라 주세요';
+  const n=picked.size,m=media.size;const pc=$('#pickCnt');if(pc)pc.innerHTML=n?`<b>${n}개</b> 선택 · 카피를 만들 VP를 눌러 고르세요`:'카피를 만들 VP를 눌러 고르세요';
+  const b=$('#genCopy');b.disabled=!n;b.textContent=n?`카피 아이디어 뽑기 · VP ${n}개 × 매체 ${m}개`:'VP를 골라 주세요';
+  persistSoon();
 }
-/* 카피 보드: VP마다 카피 세트 하나. 세트는 VP 다시 제안 뒤에도 남는다 */
-const visibleSets=()=>boardTab==='all'?sets:sets.filter(s=>s.vp.id===boardTab);
+
+/* ---------- ③ 톤 · 매체 ---------- */
+function renderMedia(){
+  $('#media').innerHTML=MEDIA_ORDER.map(m=>`<button type="button" data-m="${m}" class="${media.has(m)?'on':''}">${m}</button>`).join('');
+  document.querySelectorAll('#media button').forEach(b=>b.onclick=()=>{const m=b.dataset.m;
+    if(media.has(m)){if(media.size===1)return toast('매체를 하나 이상 골라 주세요');media.delete(m)}else media.add(m);
+    renderMedia();syncPick();changed()});
+  $('#mediaHint').textContent=[...media].map(m=>`${m} 메인 ${spec(m).main}자·서브 ${spec(m).sub}자 × ${spec(m).n}세트`).join(' · ')+' (길이는 내부 권장값)';
+}
+
+/* ---------- ④ 카피 아이디어 ---------- */
+const SYS_COPY3=`당신은 브랜딩과 퍼포먼스를 함께 다루는 광고 카피라이터입니다. 선택된 VP와 이번 프로모션으로 광고 카피 아이디어를 '메인+서브' 한 세트씩 씁니다.
+원칙
+- 브랜딩+퍼포먼스: 메인은 VP의 가치를 기억에 남게(브랜딩), 서브는 혜택·기간·행동 유도로 클릭하게(퍼포먼스). 메인과 서브가 같은 말을 반복하지 않는다.
+- 세트마다 소구를 다르게: 불편 공감 · 혜택 명시 · 기간 긴박감 · 결과 약속 · 브랜드 가치 · 비교·전환 · 질문형 · 행동 유도(CTA) 중에서 고르게 섞는다.
+- 혜택 수치·기간·제품명은 주어진 그대로 쓴다. 없는 혜택·효능·조건을 만들지 않는다. 최상급(최고·1위·100%)·필수 표기·금지 표현 규칙을 지킨다.
+- 뜬구름 금지: 추상어만으로 된 카피, 어느 브랜드에나 붙는 카피는 쓰지 않는다. 장면·숫자·제품이 보이게 쓴다.
+- 주어진 톤을 지킨다. 같은 문장 구조를 반복하지 않는다.
+- 요청에 적힌 매체마다 그 매체 규칙(길이·말투)을 따르고, 매체마다 요청한 세트 수만큼 쓴다. 매체가 여러 개면 매체별로 표현을 다르게 한다.
+- angle 은 소구 이름, why 는 노리는 반응 한 문장.
+- VP마다 배너 배경으로 쓸 키 비주얼 1개를 제안한다. concept 는 한국어 한 줄, prompt 는 이미지 생성 AI에 넣을 영어 프롬프트(장면·피사체·구도·조명·색감·사진 스타일, 카피를 얹을 빈 공간 위치, 이미지 안에 글자·로고·워터마크 없음). 실존 인물·타사 상표는 피한다.
+출력: 설명 없이 아래 JSON 하나만 \`\`\`json 블록으로. VP × 매체 조합마다 sets 항목 하나.
+{"sets":[{"id":"VP 번호","media":"매체 이름","visual":{"concept":"키 비주얼 한 줄","prompt":"English image prompt"},"copies":[{"angle":"소구","main":"메인","sub":"서브","why":"의도"}]}]}`;
+function ruleVisual(v,f){
+  const p=(f&&f.promo)||{};
+  return {concept:`${v.pain||v.tension||'고민'}이 풀린 순간의 ${p.products||f.category||'제품'} 장면`,
+    prompt:`Clean lifestyle advertising photo for a Korean ${f.category||'consumer'} brand${p.products?` featuring ${p.products}`:''}. ${v.target||'A young Korean adult'} in a real moment, visibly relieved — the frustration of "${v.pain||v.tension||''}" is gone. Seasonal promotion mood, soft natural light, bright palette, shallow depth of field, editorial photography style. Leave generous empty negative space in the upper third for headline text. No text, no letters, no logos, no watermarks in the image.`};
+}
+/* AI 없이 만들 때: 톤 템플릿에 VP·스킴·기간을 넣는다 */
+function tmplCopies(v,f,m){
+  const p=f.promo||{};const ben=String(p.scheme||'').split(/\s*(?:\/|\n|·)\s*/)[0].trim().slice(0,16);const until=p.end?`~${+p.end.slice(5,7)}/${+p.end.slice(8,10)}`:'';
+  const x={pp:(v.pain||v.tension||'그 고민').slice(0,14),usp:ben||p.name||'이번 혜택',kw:vpLabel(v),b:f.brand,tk:v.target||f.hintTarget||'고객',cat:f.category};const T=TONES[f.tone]||TONES['친근'];
+  const cs=ANGLES.map(([ang,why],i)=>{const [mm,s]=T.t[i](x);return {angle:ang,main:mm,sub:s,why}});
+  [5,7].forEach(i=>{cs[i].sub=[ben,until].filter(Boolean).join(' · ')||cs[i].sub});
+  cs[0]={angle:'VP 헤드라인',main:vpTitle(v),sub:[ben,until].filter(Boolean).join(' · ')||p.name||'',why:'VP 워딩을 그대로 메인으로'};
+  return cs.slice(0,spec(m).n);
+}
+async function aiCopies3(list,f,ms){
+  const T=TONES[f.tone]||TONES['친근'];
+  const target=list[0].target||(analysis&&analysis.target)||f.hintTarget||'-';
+  const prompt=`${brandText(f)}\n타겟: ${target}\n톤: ${f.tone} — ${T.ai}${promoText(f)}\n\n[매체 — 매체마다 이 규칙과 세트 수를 따른다]\n${ms.map(m=>`- ${m} (${spec(m).n}세트): ${spec(m).rule}`).join('\n')}\n\n[카피를 쓸 VP ${list.length}개]\n`+
+    list.map(v=>`[VP ${v.id}] ${vpTitle(v)}${v.concept?` (컨셉명: ${v.concept})`:''}\n  약속: ${v.promise||v.meaning||'-'}\n  해결하는 불편: ${v.pain||v.tension||'-'}\n  프로모션 근거: ${v.proof||v.rtb||'-'}${v.idea?`\n  광고 아이디어: ${v.idea}`:''}`).join('\n')+
+    `\n\nVP ${list.length}개 × 매체 ${ms.length}개 = sets ${list.length*ms.length}개로 써 주세요.`;
+  const txt=await runAI({title:`카피 아이디어 — VP ${list.length}개 × 매체 ${ms.length}개`,system:SYS_COPY3,prompt,alt:{label:'AI 없이 템플릿으로'}});
+  const out=[];
+  if(txt==null){list.forEach(v=>ms.forEach(m=>out.push({vp:v,media:m,copies:tmplCopies(v,f,m),visual:ruleVisual(v,f)})));return out}
+  const j=parseJSON(txt);const got=j.sets||(j.copies?[{id:list[0].id,media:ms[0],copies:j.copies}]:[]);
+  got.forEach((s,k)=>{const id=+String(s.id).replace(/\D/g,'')||(list[0]||{}).id;const v=list.find(x=>x.id===id);if(!v)return;
+    const mm=String(s.media||'');const m=ms.find(x=>x===mm)||ms.find(x=>mm.includes(x)||x.includes(mm))||ms[0];
+    const cs=(s.copies||[]).filter(c=>c&&c.main).slice(0,Math.max(spec(m).n,8)).map(c=>({angle:c.angle||'',main:String(c.main).trim(),sub:String(c.sub||'').trim(),why:c.why||''}));
+    const vis=s.visual&&s.visual.prompt?{concept:String(s.visual.concept||''),prompt:String(s.visual.prompt)}:null;
+    if(cs.length)out.push({vp:v,media:m,copies:cs,visual:vis})});
+  if(!out.length)throw new Error('카피를 읽지 못했어요. 다시 시도해 주세요.');
+  out.forEach(o=>{if(!o.visual)o.visual=(out.find(x=>x.vp===o.vp&&x.visual)||{}).visual||ruleVisual(o.vp,f)});
+  return out;
+}
+async function doCopies(btn,list,ms){
+  const f=getForm();list=list||vps.filter(v=>picked.has(v.id));ms=ms||[...media];
+  if(!list.length)return toast('카피를 만들 VP를 먼저 골라 주세요');
+  const old=sets.filter(s=>list.includes(s.vp)&&ms.includes(s.media)&&s.copies.some(c=>c.star));
+  if(old.length&&!confirm(`★ 후보가 있는 세트 ${old.length}개가 새로 뽑은 카피로 바뀌어요. 계속할까요?`))return;
+  $('#err3').hidden=true;
+  await busy(btn,'카피 뽑는 중',async()=>{
+    try{const out=await aiCopies3(list,f,ms);
+      out.forEach(o=>{const s={vp:o.vp,media:o.media,tone:f.tone,copies:o.copies,visual:o.visual};const i=sets.findIndex(x=>x.vp===o.vp&&x.media===o.media);i<0?sets.push(s):sets[i]=s});
+      const miss=list.length*ms.length-out.length;
+      boardTab=list.length===1?list[0].id:'all';renderBoard();renderVPs();
+      if(!editing)saveWork(true);else persistSoon();
+      if(miss>0)toast(`${list.length*ms.length}세트 중 ${out.length}세트만 받았어요 — 빠진 건 다시 뽑아 주세요`);
+      $('#copyCard').scrollIntoView({behavior:'smooth'})}
+    catch(e){$('#err3').hidden=!($('#err3').textContent=aiErr(e))}
+  });
+}
+$('#genCopy').onclick=e=>doCopies(e.currentTarget);
+
+/* ---------- 카피 보드: VP별 묶음 안에 매체별 세트 ---------- */
+const lenCls=(n,max)=>n<=max?'ok':'warn';
+const boardVps=()=>{const out=[];sets.forEach(s=>{if(!out.includes(s.vp))out.push(s.vp)});return out};
 const shown=s=>s.copies.map((c,i)=>({c,i})).filter(x=>!starOnly||x.c.star);
+const setsOf=v=>sets.filter(s=>s.vp===v).sort((a,b)=>MEDIA_ORDER.indexOf(a.media)-MEDIA_ORDER.indexOf(b.media));
+const visibleSets=()=>boardVps().filter(v=>boardTab==='all'||v.id===boardTab).flatMap(setsOf);
 function renderBoard(){
   persistSoon();
   if(!sets.length){$('#copyCard').hidden=true;return}
-  if(boardTab!=='all'&&!sets.some(s=>s.vp.id===boardTab))boardTab='all';
+  const bv=boardVps();if(boardTab!=='all'&&!bv.some(v=>v.id===boardTab))boardTab='all';
   const f=getForm();const stars=sets.reduce((n,s)=>n+s.copies.filter(c=>c.star).length,0);
-  $('#sum').innerHTML=`<strong>${esc(f.brand)}</strong> · VP <strong>${sets.length}개</strong> · 카피 <strong>${sets.reduce((n,s)=>n+s.copies.length,0)}개</strong> · 후보 ★ <strong>${stars}개</strong><span style="margin-left:8px">권장 메인 ${MAIN_MAX}자 · 서브 ${SUB_MAX}자</span>`;
+  $('#sum').innerHTML=`<strong>${esc(f.brand)}</strong> · ${esc((f.promo||{}).name||'')} · VP <strong>${bv.length}개</strong> · 세트 <strong>${sets.length}개</strong> · 카피 <strong>${sets.reduce((n,s)=>n+s.copies.length,0)}개</strong> · 후보 ★ <strong>${stars}개</strong>`;
   $('#starOnly').classList.toggle('on',starOnly);$('#starOnly').textContent=starOnly?'★ 후보만 보는 중':'☆ 후보만';
-  $('#btabs').innerHTML=`<button data-t="all" class="${boardTab==='all'?'on':''}">전체<small>${sets.length}</small></button>`+
-    sets.map(s=>{const k=s.copies.filter(c=>c.star).length;return `<button data-t="${s.vp.id}" class="${boardTab===s.vp.id?'on':''}">${esc(s.vp.kw)}<small>${k?'★'+k:s.copies.length}</small></button>`}).join('');
+  $('#btabs').innerHTML=`<button data-t="all" class="${boardTab==='all'?'on':''}">전체<small>${bv.length}</small></button>`+
+    bv.map(v=>{const k=setsOf(v).reduce((n,s)=>n+s.copies.filter(c=>c.star).length,0);return `<button data-t="${v.id}" class="${boardTab===v.id?'on':''}">${esc(vpLabel(v))}<small>${k?'★'+k:setsOf(v).length+'매체'}</small></button>`}).join('');
   document.querySelectorAll('#btabs button').forEach(b=>b.onclick=()=>{boardTab=b.dataset.t==='all'?'all':+b.dataset.t;renderBoard()});
-  const vs=visibleSets();
-  $('#copyOut').innerHTML=vs.map(s=>{const rows=shown(s);return `<div class="bset" data-v="${s.vp.id}">
-    <div class="bset-h"><div class="t"><b>${esc(s.vp.kw)}</b>
-      <div>${s.vp.meaning?esc(s.vp.meaning):''}</div><div class="m">${s.promo?`기획전 ${esc(s.promo)} · `:''}${esc(s.vp.pair)} · ${esc(s.vp.tech||'')} · 톤 ${esc(s.tone)}${s.visual&&s.visual.concept?` · 키 비주얼: ${esc(s.visual.concept)}`:''}</div></div>
-      <div class="acts"><button data-a="mock" class="pri">배너 시안</button><button data-a="prompt">이미지 프롬프트</button><button data-a="regen">다시 뽑기</button><button data-a="copy">복사</button><button data-a="del">빼기</button></div></div>
-    <div class="copies">${rows.length?rows.map(({c,i})=>`<div class="cp ${c.star?'star':''}" data-i="${i}" title="${esc(c.why||'')}">
-      <div class="meta"><span class="no">${String(i+1).padStart(2,'0')}</span><span class="ang">${esc(c.angle)}</span><span class="len ${lenCls(c.main.length,MAIN_MAX)}">${c.main.length}/${c.sub.length}자</span></div>
-      <div class="main" contenteditable="true" data-k="main">${esc(c.main)}</div>
-      <div class="subc" contenteditable="true" data-k="sub">${esc(c.sub)}</div>
-      <div class="acts"><button data-a="star" class="st" aria-label="후보 표시">${c.star?'★':'☆'}</button><button data-a="copy">복사</button><button data-a="mock">시안</button></div></div>`).join(''):'<div class="hint">이 VP에는 아직 ★ 후보가 없어요.</div>'}</div></div>`}).join('');
-  const setOf=el=>sets.find(s=>s.vp.id===+el.closest('.bset').dataset.v);
-  document.querySelectorAll('.cp [contenteditable]').forEach(el=>el.oninput=()=>{const card=el.closest('.cp');const s=setOf(el);const c=s.copies[+card.dataset.i];c[el.dataset.k]=el.textContent.trim();persistSoon();const L=card.querySelector('.len');L.textContent=c.main.length+'/'+c.sub.length+'자';L.className='len '+lenCls(c.main.length,MAIN_MAX)});
-  document.querySelectorAll('.cp .acts button').forEach(b=>b.onclick=()=>{const s=setOf(b);const c=s.copies[+b.closest('.cp').dataset.i];
-    if(b.dataset.a==='copy'){navigator.clipboard.writeText(c.main+'\n'+c.sub).then(()=>toast('복사했어요'))}
-    else if(b.dataset.a==='mock')openMock(s,+b.closest('.cp').dataset.i);
+  $('#copyOut').innerHTML=bv.filter(v=>boardTab==='all'||v.id===boardTab).map(v=>`<div class="bvp"><div class="bvp-h"><b>${esc(vpTitle(v))}</b><div class="m">${esc([v.concept,v.tech].filter(Boolean).join(' · '))}${(setsOf(v)[0]||{}).visual&&setsOf(v)[0].visual.concept?` · 키 비주얼: ${esc(setsOf(v)[0].visual.concept)}`:''}</div></div>`+
+    setsOf(v).map(s=>{const sp=spec(s.media);const rows=shown(s);const key=sets.indexOf(s);return `<div class="bset" data-s="${key}">
+      <div class="bset-h"><span class="mtag">${esc(s.media)}</span><span class="spec">톤 ${esc(s.tone)} · 메인 ${sp.main}자 · 서브 ${sp.sub}자</span><span class="sp" style="flex:1"></span>
+        <div class="acts"><button data-a="mock" class="pri">배너 시안</button><button data-a="prompt">이미지 프롬프트</button><button data-a="regen">다시 뽑기</button><button data-a="copy">복사</button><button data-a="del">빼기</button></div></div>
+      <div class="copies">${rows.length?rows.map(({c,i})=>`<div class="cp ${c.star?'star':''}" data-i="${i}" title="${esc(c.why||'')}">
+        <div class="meta"><span class="no">${String(i+1).padStart(2,'0')}</span><span class="ang">${esc(c.angle)}</span><span class="len ${lenCls(c.main.length,sp.main)}">${c.main.length}/${c.sub.length}자</span></div>
+        <div class="main" contenteditable="true" data-k="main">${esc(c.main)}</div>
+        <div class="subc" contenteditable="true" data-k="sub">${esc(c.sub)}</div>
+        <div class="acts"><button data-a="star" class="st" aria-label="후보 표시">${c.star?'★':'☆'}</button><button data-a="copy">복사</button><button data-a="mock">시안</button></div></div>`).join(''):'<div class="hint">이 세트에는 아직 ★ 후보가 없어요.</div>'}</div></div>`}).join('')+`</div>`).join('');
+  const setOf=el=>sets[+el.closest('.bset').dataset.s];
+  document.querySelectorAll('.cp [contenteditable]').forEach(el=>el.oninput=()=>{const card=el.closest('.cp');const s=setOf(el);const c=s.copies[+card.dataset.i];c[el.dataset.k]=el.textContent.trim();persistSoon();
+    const L=card.querySelector('.len');L.textContent=c.main.length+'/'+c.sub.length+'자';L.className='len '+lenCls(c.main.length,spec(s.media).main)});
+  document.querySelectorAll('.cp .acts button').forEach(b=>b.onclick=()=>{const s=setOf(b);const i=+b.closest('.cp').dataset.i;const c=s.copies[i];
+    if(b.dataset.a==='copy')navigator.clipboard.writeText(c.main+'\n'+c.sub).then(()=>toast('복사했어요'));
+    else if(b.dataset.a==='mock')openMock(s,i);
     else{c.star=!c.star;renderBoard()}});
   document.querySelectorAll('.bset-h .acts button').forEach(b=>b.onclick=()=>{const s=setOf(b);
     if(b.dataset.a==='mock')openMock(s,0);
     else if(b.dataset.a==='prompt'){const v=s.visual||(s.visual=ruleVisual(s.vp,getForm()));navigator.clipboard.writeText(v.prompt).then(()=>toast('이미지 프롬프트를 복사했어요 — ChatGPT·Gemini 등에 붙여 넣으세요'))}
-    else if(b.dataset.a==='regen')doCopies(b,[s.vp]);
-    else if(b.dataset.a==='copy')navigator.clipboard.writeText(setText(s)).then(()=>toast(`'${s.vp.kw}' 세트를 복사했어요`));
-    else{if(s.copies.some(c=>c.star)&&!confirm(`'${s.vp.kw}' 세트에 ★ 후보가 있어요. 보드에서 뺄까요?`))return;sets=sets.filter(x=>x!==s);renderBoard();renderVPs()}});
+    else if(b.dataset.a==='regen')doCopies(b,[s.vp],[s.media]);
+    else if(b.dataset.a==='copy')navigator.clipboard.writeText(setText(s)).then(()=>toast(`'${s.media}' 세트를 복사했어요`));
+    else{if(s.copies.some(c=>c.star)&&!confirm('이 세트에 ★ 후보가 있어요. 보드에서 뺄까요?'))return;sets=sets.filter(x=>x!==s);renderBoard();renderVPs()}});
   $('#copyCard').hidden=false;
 }
-const setText=s=>`VP: ${s.vp.kw} ${(s.vp.tags||[]).join(' ')} (톤 ${s.tone})\n`+shown(s).map(({c,i})=>`${i+1}. [${c.angle}] ${c.main} / ${c.sub}`).join('\n');
-
+const setText=s=>`[${s.media}] VP: ${vpTitle(s.vp)} (톤 ${s.tone})\n`+shown(s).map(({c,i})=>`${i+1}. [${c.angle}] ${c.main} / ${c.sub}`).join('\n');
+$('#starOnly').onclick=()=>{starOnly=!starOnly;renderBoard()};
+$('#clearBoard').onclick=()=>{if(!confirm('카피 보드를 모두 비울까요? (VP는 그대로 남아요)'))return;sets=[];boardTab='all';renderBoard();renderVPs()};
+$('#copyAll').onclick=()=>{navigator.clipboard.writeText(visibleSets().map(setText).join('\n\n')).then(()=>toast('보이는 카피를 복사했어요'))};
+$('#csv').onclick=()=>{
+  const f=getForm();const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
+  const rows=[['브랜드','프로모션','VP','컨셉명','매체','톤','No','소구','메인카피','서브카피','메인 글자수','서브 글자수','의도','후보']]
+    .concat(visibleSets().flatMap(s=>shown(s).map(({c,i})=>[f.brand,(f.promo||{}).name,vpTitle(s.vp),s.vp.concept||'',s.media,s.tone,i+1,c.angle,c.main,c.sub,c.main.length,c.sub.length,c.why,c.star?'Y':''])));
+  const blob=new Blob(['﻿'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`${f.brand||'brand'}_${(f.promo||{}).name||'promo'}_카피.csv`.replace(/[\\/:*?"<>|]/g,'');a.click();
+};
 /* ---------- 배너 시안 (캔버스) — 이미지 생성 AI 없이 카피를 배너 형태로 미리 보고 PNG로 받는다 ---------- */
 let mock={layout:'full',ratio:'1:1',color:'#ff5a1f'};let mkImg=null;let mkSet=null;let mkI=0;
 const RATIOS={'1:1':[1080,1080],'4:5':[1080,1350],'9:16':[1080,1920]};
@@ -1423,7 +1302,7 @@ function drawBanner(cv,{copy,vp,brand,img,layout,ratio,color}){
     ctx.globalAlpha=.92;fitText(ctx,copy.sub,{x:P,y,w:W-P*2,size:subSize,min:26,maxLines:2,weight:600,color:'#fff',shadow:true});ctx.globalAlpha=1;
   }
 }
-const mkArgs=i=>({copy:mkSet.copies[i],vp:mkSet.vp.kw,brand:getForm().brand||'BRAND',img:mkImg,...mock});
+const mkArgs=i=>({copy:mkSet.copies[i],vp:vpLabel(mkSet.vp),brand:getForm().brand||'BRAND',img:mkImg,...mock});
 async function mkRender(){
   if(!mkSet)return;try{await Promise.all([document.fonts.load('900 80px Pretendard'),document.fonts.load('700 30px Pretendard'),document.fonts.load('600 40px Pretendard'),document.fonts.load('800 30px Pretendard')])}catch(e){}
   drawBanner($('#mkCv'),mkArgs(mkI));
@@ -1433,11 +1312,13 @@ async function mkRender(){
 }
 function openMock(set,i=0){
   mkSet=set;mkI=i;const v=set.visual||ruleVisual(set.vp,getForm());set.visual=v;
-  $('#mkTitle').textContent=`배너 시안 — ${set.vp.kw}`;$('#mkSub').textContent=`카피 ${set.copies.length}개를 배너로 미리 보고 받을 수 있어요. 문구는 보드에서 고치면 바로 반영돼요.`;
+  $('#mkTitle').textContent=`배너 시안 — ${vpLabel(set.vp)} · ${set.media||'공통'}`;$('#mkSub').textContent=`카피 ${set.copies.length}개를 배너로 미리 보고 받을 수 있어요. 문구는 보드에서 고치면 바로 반영돼요.`;
   $('#mkColor').value=mock.color;$('#mkConcept').textContent=v.concept?'— '+v.concept:'';$('#mkPrompt').textContent=v.prompt;
-  $('#mk').hidden=false;mkRender();
+  $('#mk').hidden=false;renderMkAssets();
+  if(!mkImg&&assets.length)loadImg(assets[0].id).then(im=>{if(im&&!mkImg){mkImg=im;mkImgId=assets[0].id;renderMkAssets();mkRender()}});
+  mkRender();
 }
-const mkFileName=i=>`${(getForm().brand||'brand').replace(/[\\/:*?"<>|]/g,'')}_${mkSet.vp.kw.replace(/[\\/:*?"<>|\s]/g,'')}_${mock.ratio.replace(':','x')}_${String(i+1).padStart(2,'0')}.png`;
+const mkFileName=i=>`${(getForm().brand||'brand').replace(/[\\/:*?"<>|]/g,'')}_${vpLabel(mkSet.vp).replace(/[\\/:*?"<>|\s]/g,'')}_${(mkSet.media||'공통').replace(/\s/g,'')}_${mock.ratio.replace(':','x')}_${String(i+1).padStart(2,'0')}.png`;
 const cvBlob=cv=>new Promise(r=>cv.toBlob(r,'image/png'));
 const saveBlob=(blob,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
 let _zipLib=null;
@@ -1449,8 +1330,8 @@ document.addEventListener('keydown',e=>{if($('#mk').hidden)return;if(e.key==='Es
 document.querySelectorAll('#mkLayout button').forEach(b=>b.onclick=()=>{mock.layout=b.dataset.v;persistSoon();mkRender()});
 document.querySelectorAll('#mkRatio button').forEach(b=>b.onclick=()=>{mock.ratio=b.dataset.v;persistSoon();mkRender()});
 $('#mkColor').oninput=e=>{mock.color=e.target.value;persistSoon();mkRender()};
-$('#mkFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const url=URL.createObjectURL(f);const im=new Image();im.onload=()=>{mkImg=im;mkRender()};im.onerror=()=>toast('이 이미지를 열 수 없어요');im.src=url};
-$('#mkNoImg').onclick=()=>{mkImg=null;$('#mkFile').value='';mkRender()};
+$('#mkFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const url=URL.createObjectURL(f);const im=new Image();im.onload=()=>{mkImg=im;mkImgId='';renderMkAssets();mkRender()};im.onerror=()=>toast('이 이미지를 열 수 없어요');im.src=url};
+$('#mkNoImg').onclick=()=>{mkImg=null;mkImgId='';renderMkAssets();$('#mkFile').value='';mkRender()};
 $('#mkCopyP').onclick=()=>navigator.clipboard.writeText($('#mkPrompt').textContent).then(()=>toast('이미지 프롬프트를 복사했어요'));
 $('#mkOpenGpt').onclick=()=>{const t=`다음 프롬프트로 광고 배경 이미지를 만들어 주세요 (${mock.ratio} 비율, 이미지 안에 글자 없이):\n\n${$('#mkPrompt').textContent}`;
   navigator.clipboard.writeText(t).catch(()=>{});const q=encodeURIComponent(t);window.open('https://chatgpt.com/'+(q.length<6000?'?q='+q:''),'_blank','noopener');toast('프롬프트를 복사했어요 — 만든 이미지를 받아 여기 [이미지]에 올려 주세요')};
@@ -1461,92 +1342,83 @@ $('#mkZip').onclick=e=>busy(e.currentTarget,'만드는 중',async()=>{
     saveBlob(await zip.generateAsync({type:'blob'}),mkFileName(0).replace(/_01\.png$/,'_시안.zip'));toast(`시안 ${mkSet.copies.length}장을 받았어요`)}
   catch(x){toast(x.message||'ZIP을 만들지 못했어요')}});
 
-/* ---------- actions ---------- */
-function validate(f,errEl){
-  const miss=[];if(!f.brand)miss.push('브랜드명');if(!promoOf(f))miss.push('프로모션(목록에서 하나 고르기)');
-  if(miss.length){errEl.textContent=miss.join(', ')+'을(를) 입력하세요';errEl.hidden=false;return false}errEl.hidden=true;return true;
-}
-async function busy(btn,label,fn){const o=btn.innerHTML;btn.disabled=true;btn.innerHTML=`<span class="spin"></span>${label}`;try{await fn()}finally{btn.disabled=false;btn.innerHTML=o}}
-function syncRegen(){
-  const ps=[...new Set(vps.map(v=>v.pair))];const allDone=ps.length&&ps.every(p=>(pairRound[p]||1)>MAX_REFRESH);
-  ['#regenTop','#regenVP'].forEach(id=>{$(id).disabled=!!allDone;$(id).title=allDone?'모든 조합의 다시 제안 횟수를 다 썼어요':''});
-  document.querySelectorAll('.vpgh .rg').forEach(b=>b.disabled=(pairRound[b.dataset.pair]||1)>MAX_REFRESH);
-}
-function track(list){ // 이름 이력 기록, 새 이름 수 반환
-  let fresh=0;list.forEach(v=>{const h=pairHist[v.pair]||(pairHist[v.pair]=new Set());if(!h.has(v.kw)){fresh++;h.add(v.kw)}});return fresh;
-}
-/* 지금 화면의 '사야 하는 이유' 묶음 (다시 제안할 때 이유는 그대로 두고 VP만 새로) */
-function reasonGroups(){const gs=[];vps.forEach(v=>{if(!gs.some(g=>g.pair===v.pair))gs.push({pair:v.pair,label:v.pp,reason:v.tension,benefit:v.usp,cliches:v.cliches||[]})});return gs}
-async function doVP(btn,regen){
-  const f=getForm();if(!validate(f,$('#err1')))return;$('#err2').hidden=true;
-  let keep=null;
-  if(!regen){pairSeed={};pairHist={};pairRound={};}
-  else{keep=reasonGroups().filter(g=>(pairRound[g.pair]||1)<=MAX_REFRESH);if(!keep.length)return toast(`모든 이유가 다시 제안 ${MAX_REFRESH}회를 다 썼어요`)}
-  await busy(btn,regen?'다시 제안 중':'만드는 중',async()=>{
-    try{const list=await aiPromoVPs(f,keep);
-      let use=list;
-      if(regen){const order=reasonGroups().map(g=>g.pair);const redone=new Set(keep.map(g=>g.pair));
-        use=list.concat(vps.filter(v=>!redone.has(v.pair)));use.sort((a,b)=>order.indexOf(a.pair)-order.indexOf(b.pair))}
-      const fresh=track(list);new Set(list.map(v=>v.pair)).forEach(p=>pairRound[p]=(pairRound[p]||0)+1);
-      vps=use;renderVPs();
-      if(regen)toast(`새 컨셉 ${fresh}개를 제안했어요`);
-      if(window.innerWidth<900)$('#vpOut').scrollIntoView({behavior:'smooth'});}
-    catch(e){$('#err1').hidden=!($('#err1').textContent=aiErr(e))}
-  });
-  syncRegen();
-}
-async function regenPair(pair,btn){
-  const f=getForm();if(!validate(f,$('#err1')))return;
-  if((pairRound[pair]||1)>MAX_REFRESH)return toast(`이 이유는 다시 제안 ${MAX_REFRESH}회를 다 썼어요`);
-  pairSeed[pair]=(pairSeed[pair]||0)+1;
-  await busy(btn,'제안 중',async()=>{
-    try{const list=await aiPromoVPs(f,reasonGroups().filter(g=>g.pair===pair));
-      const fresh=track(list);pairRound[pair]=(pairRound[pair]||1)+1;
-      const first=vps.findIndex(v=>v.pair===pair);const rest=vps.filter(v=>v.pair!==pair);
-      rest.splice(first<0?rest.length:first,0,...list);vps=rest;
-      renderVPs();
-      toast(`새 컨셉 ${fresh}개 · 남은 다시 제안 ${MAX_REFRESH-(pairRound[pair]-1)}회`);
-      const g=[...document.querySelectorAll('.vpgh .rg')].find(b=>b.dataset.pair===pair);if(g)g.closest('.vpgrp').scrollIntoView({behavior:'smooth',block:'nearest'});}
-    catch(e){$('#err2').hidden=!($('#err2').textContent=aiErr(e))}
-  });
-  syncRegen();
-}
-/* 고른 VP(또는 보드의 한 세트)의 카피를 한 번에 만들고 보드에 넣는다. 같은 VP의 세트는 새로 만든 것으로 바꾼다 */
-async function doCopies(btn,list){
-  const f=getForm();list=list||vps.filter(v=>picked.has(v.id));if(!list.length)return toast('카피를 만들 VP를 먼저 골라 주세요');
-  const old=sets.filter(s=>list.includes(s.vp)&&s.copies.some(c=>c.star));
-  if(old.length&&!confirm(`${old.map(s=>`'${s.vp.kw}'`).join(', ')} 세트에 ★ 후보가 있어요. 새로 뽑으면 바뀌어요. 계속할까요?`))return;
-  await busy(btn,'카피 뽑는 중',async()=>{
-    try{const out=await aiCopies(list,f);let n=0;
-      list.forEach(v=>{if(!out[v.id])return;n++;const s={vp:v,tone:f.tone,promo:(promoOf(f)||{}).name||"",copies:out[v.id].copies,visual:out[v.id].visual};const i=sets.findIndex(x=>x.vp===v);i<0?sets.push(s):sets[i]=s});
-      boardTab=list.length===1?list[0].id:'all';renderBoard();renderVPs();
-      if(n<list.length)toast(`${list.length}개 중 ${n}개 VP의 카피만 받았어요 — 빠진 VP는 다시 뽑아 주세요`);
-      $('#copyCard').scrollIntoView({behavior:'smooth'})}
-    catch(e){$('#err2').hidden=!($('#err2').textContent=aiErr(e))}
-  });
-}
-$('#analyzeUrl').onclick=e=>analyzeUrls(e.currentTarget);
-$('#researchPP').onclick=e=>researchPPs(e.currentTarget);
-$('#genVP').onclick=e=>doVP(e.currentTarget,false);
-$('#regenVP').onclick=e=>doVP(e.currentTarget,true);
-$('#regenTop').onclick=e=>doVP(e.currentTarget,true);
-$('#genCopy').onclick=e=>doCopies(e.currentTarget);
-$('#starOnly').onclick=()=>{starOnly=!starOnly;renderBoard()};
-$('#clearBoard').onclick=()=>{if(!confirm('카피 보드를 모두 비울까요? (VP 후보는 그대로 남아요)'))return;sets=[];boardTab='all';renderBoard();renderVPs()};
-$('#copyAll').onclick=()=>{const t=visibleSets().map(setText).join('\n\n');navigator.clipboard.writeText(t).then(()=>toast('보이는 카피를 복사했어요'))};
-$('#csv').onclick=()=>{
-  const f=getForm();const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
-  const rows=[['No','브랜드','타겟','조합','VP 키워드','전략 각도','해시태그','톤','소구각도','메인카피','서브카피','메인 글자수','서브 글자수','의도','후보']]
-    .concat(visibleSets().flatMap(s=>shown(s).map(({c,i})=>[i+1,f.brand,f.targetKw,s.vp.pair,s.vp.kw,s.vp.tech||'',(s.vp.tags||[]).join(' '),s.tone,c.angle,c.main,c.sub,c.main.length,c.sub.length,c.why,c.star?'Y':''])));
-  const blob=new Blob(['﻿'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv;charset=utf-8'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`${f.brand||'brand'}_컨셉카피.csv`;a.click();
-};
-$('#sample').onclick=()=>{setForm({brand:'순면하루',category:'생리대',tone:'친근',about:'유기농 순면 커버와 무향 설계를 내세운 생리대 브랜드. 스마트스토어·자사몰 판매.',rules:'최상급(최고·1위) 표현 금지',
-  promos:[{start:'2026-12-01',end:'2026-12-31',name:'연말 순면 기획전',benefit:'정기배송 첫 달 50% 할인 / 3팩 세트 20% 할인',products:'순면 중형·대형 3팩 세트',content:'메타 이미지 소재 3개'}],promoSel:0,
-  usps:[],pps:[]});setEditing('');refreshBrands('');resetOut();saveDraftOnly();toast('예시를 채웠어요')};
 
-/* 처음 들어오면 입력값은 항상 빈 상태로 시작 (저장된 브랜드는 유지) */
-['ccs_mode','ccs_key','ccs_model','ccs_ai_key'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});setForm({});editing='';LS.set('ccs_editing','');try{localStorage.removeItem('ccs_draft')}catch(e){}refreshBrands('');dirty=false;renderEditing();showView('studio');
+/* 배너 시안: 올려 둔 이미지 에셋 고르기 */
+async function renderMkAssets(){
+  const box=$('#mkAssets');if(!box)return;
+  if(!assets.length){box.innerHTML='<span class="hint" style="margin:0">① 프로모션 정보에서 이미지를 올리면 여기서 고를 수 있어요.</span>';return}
+  box.innerHTML=assets.map((a,i)=>`<button type="button" data-i="${i}" class="${mkImgId===a.id?'on':''}" title="${esc(a.name)}"><img alt="${esc(a.name)}"></button>`).join('');
+  box.querySelectorAll('button').forEach(b=>{const a=assets[+b.dataset.i];assetSrc(a.id).then(s=>{if(s)b.querySelector('img').src=s});
+    b.onclick=async()=>{const im=await loadImg(a.id);if(!im)return toast('이 이미지를 열 수 없어요');mkImg=im;mkImgId=a.id;renderMkAssets();mkRender()}});
+}
+let mkImgId='';
+
+/* ---------- 저장 목록 ---------- */
+function showView(v){
+  $('#viewStudio').hidden=v!=='studio';$('#viewBrands').hidden=v!=='brands';
+  $('#tabStudio').classList.toggle('on',v==='studio');$('#tabBrands').classList.toggle('on',v==='brands');
+  if(v==='brands')renderMgr();window.scrollTo(0,0);
+}
+$('#tabStudio').onclick=()=>showView('studio');$('#tabBrands').onclick=()=>showView('brands');
+$('#goMgr').onclick=e=>{e.preventDefault();showView('brands')};
+document.addEventListener('click',e=>{const h=$('#aiSet');if(h.open&&!h.contains(e.target))h.open=false});
+function fmtDate(iso){if(!iso)return '-';const d=new Date(iso);return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`}
+function recPromo(r){const o=(r.promos||[])[r.promoSel>=0?r.promoSel:0]||{};return r.promo||{name:o.name,start:o.start,end:o.end,scheme:o.benefit,products:o.products}}
+function renderMgr(){
+  const b=getBrands();const q=$('#mgrSearch').value.trim().toLowerCase();
+  const list=Object.entries(b).filter(([k,r])=>!q||[k,r.brand,r.category,(recPromo(r)||{}).name,(recPromo(r)||{}).scheme].join(' ').toLowerCase().includes(q))
+    .sort((x,y)=>(y[1].updatedAt||'').localeCompare(x[1].updatedAt||''));
+  $('#mgrCount').textContent=`${Object.keys(b).length}개${q?` · 검색 결과 ${list.length}개`:''}`;
+  if(!list.length){$('#mgrGrid').innerHTML=`<div class="empty" style="grid-column:1/-1">${q?'검색 결과가 없어요.':'아직 저장한 작업이 없어요.<br>VP를 만들면 자동으로 저장돼요.'}</div>`;return}
+  $('#mgrGrid').innerHTML=list.map(([k,r])=>{const p=recPromo(r)||{};const o=r.out||{};const vs=(o.vps||[]);
+    return `<div class="bcard" data-n="${esc(k)}">
+      <div class="bh"><div><div class="bn">${esc(r.brand||k)}</div><div class="bm">${esc(p.name||'프로모션 없음')}${p.start||p.end?` · ${esc(p.start||'')}~${esc(p.end||'')}`:''} · 수정 ${fmtDate(r.updatedAt)}</div></div>${k===editing?'<span class="badge">지금 열린 작업</span>':''}</div>
+      ${p.scheme?`<div class="about">${esc(p.scheme)}</div>`:''}
+      ${vs.length?`<div class="row2"><b>VP ${vs.length}</b><div class="chs">${vs.map(v=>`<span>${esc(vpTitle(v))}</span>`).join('')}</div></div>`:''}
+      ${(o.sets||[]).length?`<div class="row2"><b>카피 세트 ${o.sets.length}</b><div class="chs">${[...new Set(o.sets.map(s=>s.media||'공통'))].map(m=>`<span>${esc(m)}</span>`).join('')}</div></div>`:''}
+      ${(r.assets||[]).length?`<div class="row2"><b>이미지 ${r.assets.length}</b></div>`:''}
+      ${!r.v&&!r.promo?'<div class="row2"><b>예전 형식으로 저장된 작업 — 열면 새 화면으로 옮겨 보여 줘요</b></div>':''}
+      <div class="acts"><button class="btn sm" data-a="edit">열기</button><button class="btn ghost sm" data-a="dup">복제</button><button class="btn ghost sm del" data-a="del">삭제</button></div>
+    </div>`}).join('');
+  document.querySelectorAll('#mgrGrid .bcard button').forEach(btn=>btn.onclick=()=>{
+    const k=btn.closest('.bcard').dataset.n;const all=getBrands();const a=btn.dataset.a;
+    if(a==='edit'){if(loadWork(k))showView('studio')}
+    else if(a==='dup'){let n=k+' 복사본',i=2;while(all[n])n=`${k} 복사본 ${i++}`;const now=new Date().toISOString();all[n]={...JSON.parse(JSON.stringify(all[k])),createdAt:now,updatedAt:now};LS.set('ccs_brands',all);refreshBrands();toast(`'${n}'(으)로 복제했어요`)}
+    else if(a==='del'){if(!confirm(`'${k}' 작업을 삭제할까요? 되돌릴 수 없어요.`))return;delete all[k];LS.set('ccs_brands',all);if(k===editing)setEditing('');refreshBrands();toast('삭제했어요')}
+  });
+}
+$('#mgrSearch').oninput=renderMgr;
+$('#mgrNew').onclick=()=>{if(loadWork(''))showView('studio');$('#brand').focus()};
+$('#mgrExport').onclick=()=>{
+  const b=getBrands();if(!Object.keys(b).length)return toast('내보낼 작업이 없어요');
+  const blob=new Blob([JSON.stringify({app:'concept-copy-studio',version:3,exportedAt:new Date().toISOString(),brands:b},null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);const d=new Date();a.download=`컨셉카피_${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.json`;a.click();
+  toast('내보냈어요 — 이미지 파일은 포함되지 않아요');
+};
+$('#mgrImport').onclick=()=>$('#mgrFile').click();
+$('#mgrFile').onchange=async e=>{
+  const file=e.target.files[0];e.target.value='';if(!file)return;
+  try{
+    const j=JSON.parse(await file.text());const src=j.brands||j;
+    const items=Object.entries(src).filter(([k,f])=>f&&typeof f==='object'&&(f.brand||k));
+    if(!items.length)throw new Error();
+    const b=getBrands();const dup=items.filter(([k])=>b[k]).map(([k])=>k);
+    let use=items;if(dup.length&&!confirm(`같은 이름 ${dup.length}개(${dup.slice(0,3).join(', ')}${dup.length>3?' 외':''})를 덮어쓸까요?\n취소하면 새 것만 추가해요.`))use=items.filter(([k])=>!b[k]);
+    use.forEach(([k,f])=>b[k]={...f,updatedAt:f.updatedAt||new Date().toISOString()});
+    LS.set('ccs_brands',b);refreshBrands();toast(`${use.length}개를 가져왔어요`);
+  }catch(x){toast('가져올 수 없는 파일이에요 (내보내기한 JSON만 가능)')}
+};
+
+/* ---------- 예시 ---------- */
+$('#sample').onclick=()=>{if(!loadWork(''))return;
+  setForm({brand:'순면하루',category:'생리대',tone:'친근',media:['공통','메타'],rules:'최상급(최고·1위) 표현 금지',
+    promo:{name:'연말 순면 기획전',start:'2026-12-01',end:'2026-12-31',scheme:'정기배송 첫 달 50% 할인 / 3팩 세트 20% 할인 / 구매 고객 파우치 증정',products:'순면 중형·대형 3팩 세트',link:''}});
+  dirty=true;renderEditing();toast('예시를 채웠어요')};
+
+/* ---------- 시작 ---------- */
+['ccs_mode','ccs_key','ccs_model','ccs_ai_key','ccs_draft'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
+renderTones();renderMedia();setForm({});setEditing('');resetOut();refreshBrands();showView('studio');
+window.addEventListener('beforeunload',()=>{if(_pt)persistNow()});
 })();
 </script>
 </body>
